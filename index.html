@@ -538,6 +538,11 @@
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closeModal('backupModal')">关闭</button>
     </div>
+
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #f1e3b7;text-align:center;">
+      <button class="btn-danger btn-sm" onclick="clearAllData()">清空全部档案</button>
+      <div style="font-size:11px;color:#a07b33;margin-top:6px;">清空前会自动保留一份历史备份</div>
+    </div>
   </div>
 </div>
 
@@ -604,7 +609,8 @@
         <div class="help-item">② 整份迁移：进入“数据备份 → 导出备份”，点“复制 JSON 备份”。</div>
         <div class="help-item">③ 整份恢复：进入“数据备份 → 导入恢复”，粘贴 JSON 后点“覆盖恢复”；恢复前会显示摘要并二次确认。</div>
         <div class="help-item">④ 每次保存会自动保留最近 5 份历史备份，可在数据备份弹窗下方一键恢复。</div>
-        <div class="help-item">⑤ 所有数据仅保存在当前浏览器本地存储（localStorage），换设备或清缓存前请复制 JSON 备份。</div>
+        <div class="help-item">⑤ 如需重置：数据备份弹窗底部有“清空全部档案”，清空前会自动保留一份历史备份，误操作可恢复。</div>
+        <div class="help-item">⑥ 所有数据仅保存在当前浏览器本地存储（localStorage），换设备或清缓存前请复制 JSON 备份。</div>
         <div class="help-item help-note">ℹ️ 代码预览 / 无痕模式等环境若限制本地存储，会自动降级为当前页面内存模式，数据仅本次会话有效。</div>
       </div>
     </div>
@@ -2361,6 +2367,45 @@ async function doOverwrite(){
   if(!ok) return;
 
   applyImportedData(nd, '导入成功', true);
+}
+
+async function clearAllData(){
+  const hasAny = data.records.length || data.awardHistory.length || data.info.nick || data.info.blood;
+  if(!hasAny){
+    return showToast('当前档案已经是空的', 'warn');
+  }
+
+  const ok = await askConfirm({
+    title: '清空全部档案',
+    message:
+      `将清空昵称、血型、全部献血记录和历史荣誉。\n\n` +
+      `清空前会自动把当前数据保留到“历史备份”，可在本弹窗下方恢复。\n\n` +
+      `确定继续？`,
+    okText: '确认清空',
+    danger: true
+  });
+  if(!ok) return;
+
+  data = normalizeData(null);
+  saveLocal();
+
+  currentFilterStation = currentFilterYear = currentFilterType = '';
+  currentEditAwardId = null;
+  clearBatchText();
+
+  render();
+
+  if(document.getElementById('filterStation')) refreshRecordFilters();
+  if(document.getElementById('recordListWrap')) renderRecordList();
+
+  const expTa = document.getElementById('backupExportText');
+  const impTa = document.getElementById('backupImportText');
+  if(expTa) expTa.value = JSON.stringify(data, null, 2);
+  if(impTa) impTa.value = '';
+  if(document.getElementById('backupTabExport')) switchBackupTab('export');
+
+  renderBackupList();
+  showToast('已清空全部档案，可在历史备份恢复', 'success');
 }
 
 /* ========== 记录列表事件委托 ========== */
