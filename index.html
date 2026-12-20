@@ -215,6 +215,20 @@
   .toast.success { background: #166534; }
   .toast.warn { background: #c2410c; }
   .toast.error { background: #b91c1c; }
+
+  .batch-item {
+    padding: 8px 0; border-bottom: 1px dashed #f1e3b7;
+    font-size: 12px; line-height: 1.65; color: #3b3328;
+  }
+  .batch-item:last-child { border-bottom: none; }
+  .batch-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; margin-left: 6px;
+    vertical-align: middle;
+  }
+  .batch-ok { background: #dcfce7; color: #166534; }
+  .batch-dup { background: #fef3c7; color: #92400e; }
+  .batch-err { background: #fee2e2; color: #b91c1c; }
 </style>
 </head>
 <body>
@@ -340,7 +354,10 @@
     </div>
 
     <div id="recListView">
-      <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openAddRec()">+ 新增献血记录</button>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn-primary" style="flex:1;" onclick="openAddRec()">+ 新增献血记录</button>
+        <button class="btn-ghost" style="flex:1;" onclick="openBatchImport()">📋 批量粘贴导入</button>
+      </div>
       <div class="filter-bar">
         <select id="filterStation"><option value="">全部血站</option></select>
         <select id="filterYear"><option value="">全部年份</option></select>
@@ -352,6 +369,39 @@
       </div>
       <div id="recordSummary" style="font-size:12px;color:#8a6520;margin-bottom:8px;line-height:1.6;"></div>
       <div id="recordListWrap"></div>
+    </div>
+
+    <!-- 批量导入 -->
+    <div id="recBatchView" style="display:none;">
+      <div class="modal-title">批量识别导入</div>
+      <div class="tip-box">
+        每行一条记录，自动识别日期、全血/血小板、数值、血站。<br>
+        支持空格、逗号、制表符、CSV、中文日期；也可直接选择 .txt / .csv 文件。
+      </div>
+      <div class="form-row">
+        <textarea id="batchText" rows="8" placeholder="示例：&#10;2016-10-29 全血 400ml 市血液中心&#10;2018/09/15 单采血小板 1.5 市中心血站&#10;2020年6月14日,全血,300,市血液中心"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-primary" onclick="previewBatchImport()">识别并预览</button>
+        <button class="btn-ghost" onclick="document.getElementById('batchFileInput').click()">选择文件</button>
+        <button class="btn-ghost" onclick="clearBatchText()">清空</button>
+      </div>
+      <input type="file" id="batchFileInput" accept=".txt,.csv,.json" style="display:none;" onchange="handleBatchFile(event)">
+      <div id="batchPreviewSummary" class="tip-box" style="display:none;"></div>
+      <div id="batchPreviewList" style="margin-bottom:8px;"></div>
+      <div id="batchPreviewActions" style="display:none;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#8a6520;margin-bottom:10px;">
+          <input type="checkbox" id="batchIncludeDup" style="width:auto;margin:0;" onchange="updateBatchConfirmLabel()">
+          同时导入疑似重复记录
+        </label>
+        <div class="modal-actions" style="margin-top:8px;">
+          <button class="btn-primary" id="batchConfirmBtn" onclick="confirmBatchImport()">确认导入</button>
+          <button class="btn-ghost" onclick="showRecView('list')">返回记录</button>
+        </div>
+      </div>
+      <div class="modal-actions" id="batchBackActions">
+        <button class="btn-ghost" onclick="showRecView('list')">返回记录</button>
+      </div>
     </div>
 
     <div id="recOrgView" style="display:none;">
@@ -505,6 +555,7 @@
         <div class="help-item">⑤ 血站可从已有列表选择，也可手动输入新血站。</div>
         <div class="help-item">⑥ 录入时会实时提醒：同日期同血站重复、同日期其他血站已有记录、与全局最近一次献血间隔不足、单采血小板近12个月超24次或估算采集总量超10L、日期晚于今天、全血不足200ml、单次血小板超过2治疗量；仅警告不强制拦截，确认后仍可保存。</div>
         <div class="help-item">⑦ 记录视图支持按血站、年份、类型筛选，并显示筛选后的条数、全血、血小板、等效血量和折算次数。</div>
+        <div class="help-item">⑧ 点“批量粘贴导入”可一次粘贴多行记录或选择 txt/csv 文件，自动识别并预览后批量导入。</div>
       </div>
 
       <div class="help-sec">
@@ -1206,16 +1257,18 @@ let currentFilterType = '';
 
 function showRecView(view){
   const tabs = document.getElementById('recTabs');
-  tabs.style.display = view === 'form' ? 'none' : 'flex';
+  const hideTabs = view === 'form' || view === 'batch';
+  tabs.style.display = hideTabs ? 'none' : 'flex';
 
   document.getElementById('recListView').style.display = view === 'list' ? 'block' : 'none';
   document.getElementById('recFormView').style.display = view === 'form' ? 'block' : 'none';
+  document.getElementById('recBatchView').style.display = view === 'batch' ? 'block' : 'none';
   document.getElementById('recOrgView').style.display = view === 'org' ? 'block' : 'none';
   document.getElementById('recYearView').style.display = view === 'year' ? 'block' : 'none';
   document.getElementById('recReportView').style.display = view === 'report' ? 'block' : 'none';
 
   const commonClose = document.getElementById('recCommonClose');
-  if(commonClose) commonClose.style.display = view === 'form' ? 'none' : 'flex';
+  if(commonClose) commonClose.style.display = hideTabs ? 'none' : 'flex';
 
   const map = { list: 'recTabList', org: 'recTabOrg', year: 'recTabYear', report: 'recTabReport' };
   ['recTabList', 'recTabOrg', 'recTabYear', 'recTabReport'].forEach(id => {
@@ -1501,6 +1554,446 @@ async function delRecItem(id){
   renderRecordList();
   render();
   showToast('记录已删除', 'success');
+}
+
+/* ========== 批量识别导入 ========== */
+let currentBatchParsed = [];
+
+function normalizeBatchTextLine(s){
+  return String(s || '')
+    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/．/g, '.')
+    .replace(/[－—–]/g, '-')
+    .replace(/[／]/g, '/')
+    .replace(/[“”"'’‘]/g, '')
+    .replace(/\u3000/g, ' ')
+    .trim();
+}
+
+function extractBatchDate(line){
+  const patterns = [
+    /(\d{4})\s*(?:年|[-/.])\s*(\d{1,2})\s*(?:月|[-/.])\s*(\d{1,2})\s*日?/,
+    /\b(20\d{2})(\d{2})(\d{2})\b/
+  ];
+  for(const re of patterns){
+    const m = line.match(re);
+    if(m){
+      const y = Number(m[1]);
+      const mo = Number(m[2]);
+      const d = Number(m[3]);
+      const dt = new Date(y, mo - 1, d);
+      if(dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d){
+        return {
+          raw: m[0],
+          date: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function mapBatchType(rawType){
+  const s = String(rawType || '');
+  if(/(单采血小板|机采血小板|血小板|成分血|platelet|plate|plt)/i.test(s)){
+    return { type: 'plate', explicit: true };
+  }
+  if(/(全血|whole\s*blood|whole|wb)/i.test(s)){
+    return { type: 'full', explicit: true };
+  }
+  return { type: null, explicit: false };
+}
+
+function extractStandaloneNumbers(rest){
+  const nums = [];
+  rest.replace(/(\d+(?:\.\d+)?)/g, (m, _p1, offset, str) => {
+    const prev = offset > 0 ? str[offset - 1] : '';
+    const next = offset + m.length < str.length ? str[offset + m.length] : '';
+    if(/[A-Za-z0-9.]/.test(prev) || /[A-Za-z0-9.]/.test(next)) return m;
+    nums.push(parseFloat(m));
+    return m;
+  });
+  return nums;
+}
+
+function extractBatchValue(rest, type){
+  let val = null;
+  let finalType = type;
+
+  const mlMatch = rest.match(/(\d+(?:\.\d+)?)\s*(?:ml|毫升)/i);
+  const unitMatch = rest.match(/(\d+(?:\.\d+)?)\s*(?:个?治疗量|个单位?|单位|u\b|次)/i);
+  const nums = extractStandaloneNumbers(rest);
+
+  if(type === 'full'){
+    if(mlMatch) val = parseFloat(mlMatch[1]);
+    else {
+      const cand = nums.find(v => v >= 50 && v <= 800);
+      if(cand !== undefined) val = cand;
+    }
+  } else if(type === 'plate'){
+    if(unitMatch) val = parseFloat(unitMatch[1]);
+    else {
+      const cand = nums.find(v => v >= 0.5 && v <= 10);
+      if(cand !== undefined) val = cand;
+    }
+  } else {
+    if(mlMatch){
+      finalType = 'full';
+      val = parseFloat(mlMatch[1]);
+    } else if(unitMatch){
+      finalType = 'plate';
+      val = parseFloat(unitMatch[1]);
+    } else {
+      const fullCand = nums.find(v => v >= 50 && v <= 800);
+      const plateCand = nums.find(v => v >= 0.5 && v <= 10);
+      if(fullCand !== undefined){
+        finalType = 'full';
+        val = fullCand;
+      } else if(plateCand !== undefined){
+        finalType = 'plate';
+        val = plateCand;
+      }
+    }
+  }
+
+  return { val, type: finalType };
+}
+
+function extractBatchPlace(working){
+  let s = String(working || '');
+  s = s
+    .replace(/(单采血小板|机采血小板|血小板|成分血|全血|whole\s*blood|whole|platelet|plate|plt|wb)/gi, ' ')
+    .replace(/(\d+(?:\.\d+)?)\s*(?:ml|毫升|个?治疗量|个单位?|单位|u\b|次)/gi, ' ')
+    .replace(/\d+(?:\.\d+)?/g, ' ')
+    .replace(/[,，、;；|｜:：()（）\[\]【】]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  s = s.replace(/^(在|于|地点|血站|献血地点|医院)[:：\s]*/, '').trim();
+  if(!s) return { place: '未填写血站', inferred: true };
+
+  const segs = s.split(' ').filter(Boolean);
+  if(segs.length > 1){
+    const stationKey = /(血站|血液中心|中心|医院|献血屋|献血车|采血|捐血|血库|血液)/;
+    const idx = segs.findIndex(x => stationKey.test(x));
+    if(idx >= 0){
+      let res = segs[idx];
+      if(idx > 0 && segs[idx - 1].length <= 4 && !/备注|说明|第|记录|编号/.test(segs[idx - 1])){
+        res = segs[idx - 1] + res;
+      }
+      if(idx + 1 < segs.length && stationKey.test(segs[idx + 1]) && segs[idx + 1].length <= 4){
+        res += segs[idx + 1];
+      }
+      s = res;
+    }
+  }
+
+  s = s.replace(/^(在|于)/, '').replace(/(献血|捐献)$/, '').trim();
+  return { place: s || '未填写血站', inferred: !s };
+}
+
+function finalizeBatchCandidate({ original, date, type, val, place, explicitType, placeInferred }, seenKeys){
+  const cand = {
+    original,
+    date: date || '',
+    type: type || '',
+    val: round2(Number(val) || 0),
+    place: String(place || '').trim() || '未填写血站',
+    status: 'ok',
+    message: '',
+    notes: []
+  };
+
+  if(!cand.date){
+    cand.status = 'error';
+    cand.message = '未识别到有效日期';
+    return cand;
+  }
+  if(!cand.type){
+    cand.status = 'error';
+    cand.message = '未识别到类型（全血/血小板）';
+    return cand;
+  }
+  if(!isFinite(cand.val) || cand.val <= 0){
+    cand.status = 'error';
+    cand.message = '未识别到有效数值';
+    return cand;
+  }
+
+  if(placeInferred) cand.notes.push('地点未识别，记为“未填写血站”');
+  if(!explicitType) cand.notes.push(`类型按数值推断为${cand.type === 'full' ? '全血' : '血小板'}`);
+  if(cand.type === 'full' && cand.val < 200) cand.notes.push('全血不足200ml，将按比例折算');
+  if(cand.type === 'plate' && cand.val > 2) cand.notes.push('单次血小板超过2治疗量，请核对');
+
+  const key = `${cand.date}|${cand.type}|${cand.val}|${cand.place}`;
+  const dupExisting = data.records.some(r =>
+    r.date === cand.date &&
+    r.type === cand.type &&
+    Math.abs(Number(r.val) - cand.val) < 0.001 &&
+    String(r.place || '').trim() === cand.place
+  );
+
+  if(dupExisting){
+    cand.status = 'dup';
+    cand.message = '与现有记录重复';
+  } else if(seenKeys.has(key)){
+    cand.status = 'dup';
+    cand.message = '与本批前面行重复';
+  }
+
+  seenKeys.add(key);
+  return cand;
+}
+
+function parseBatchText(text){
+  const trimmed = String(text || '').trim();
+  if(!trimmed) return [];
+
+  if(trimmed.startsWith('[')){
+    let arr;
+    try { arr = JSON.parse(trimmed); } catch(e) {
+      showToast('JSON 数组解析失败：' + e.message, 'error');
+      return [];
+    }
+    if(!Array.isArray(arr)){
+      showToast('JSON 不是记录数组', 'warn');
+      return [];
+    }
+    const seenKeys = new Set();
+    return arr.map((item, i) => {
+      if(!item || typeof item !== 'object'){
+        return finalizeBatchCandidate({
+          original: `JSON #${i + 1}`,
+          date: '', type: '', val: 0, place: '', explicitType: false, placeInferred: true
+        }, seenKeys);
+      }
+      const rawDate = item.date || item.日期 || item.献血日期 || item.time || '';
+      const rawType = item.type || item.类型 || item.献血类型 || '';
+      const rawVal = item.val !== undefined ? item.val
+        : item.amount !== undefined ? item.amount
+        : item.value !== undefined ? item.value
+        : item.数值 !== undefined ? item.数值
+        : item.ml !== undefined ? item.ml
+        : item.治疗量 !== undefined ? item.治疗量
+        : '';
+      const rawPlace = item.place || item.station || item.血站 || item.地点 || '';
+
+      const dateInfo = extractBatchDate(normalizeBatchTextLine(String(rawDate)));
+      const typeInfo = mapBatchType(rawType);
+      let type = typeInfo.type;
+      const val = Number(rawVal);
+      if(!type && isFinite(val) && val > 0){
+        type = val >= 50 ? 'full' : 'plate';
+      }
+      const place = String(rawPlace).trim();
+      return finalizeBatchCandidate({
+        original: `JSON #${i + 1}`,
+        date: dateInfo ? dateInfo.date : '',
+        type,
+        val,
+        place: place || '未填写血站',
+        explicitType: typeInfo.explicit,
+        placeInferred: !place
+      }, seenKeys);
+    });
+  }
+
+  const lines = trimmed.split(/\r?\n/);
+  const seenKeys = new Set();
+  const results = [];
+
+  lines.forEach(line => {
+    const original = line.trim();
+    if(!original) return;
+    if(/日期/.test(original) && /(类型|血站|地点|数值|数量)/.test(original) && !/\d{4}/.test(original)) return;
+
+    const norm = normalizeBatchTextLine(original);
+    const dateInfo = extractBatchDate(norm);
+    const working = dateInfo ? norm.replace(dateInfo.raw, ' ') : norm;
+
+    const typeInfo = mapBatchType(working);
+    let type = typeInfo.type;
+    const valInfo = extractBatchValue(working, type);
+    const val = valInfo.val;
+    if(!type) type = valInfo.type;
+
+    const placeInfo = extractBatchPlace(working);
+
+    results.push(finalizeBatchCandidate({
+      original,
+      date: dateInfo ? dateInfo.date : '',
+      type,
+      val,
+      place: placeInfo.place,
+      explicitType: typeInfo.explicit,
+      placeInferred: placeInfo.inferred
+    }, seenKeys));
+  });
+
+  return results;
+}
+
+function openBatchImport(){
+  showRecView('batch');
+  const ta = document.getElementById('batchText');
+  if(ta.value.trim() && currentBatchParsed.length === 0){
+    previewBatchImport();
+  }
+}
+
+function clearBatchText(){
+  document.getElementById('batchText').value = '';
+  document.getElementById('batchPreviewSummary').style.display = 'none';
+  document.getElementById('batchPreviewList').innerHTML = '';
+  document.getElementById('batchPreviewActions').style.display = 'none';
+  document.getElementById('batchIncludeDup').checked = false;
+  currentBatchParsed = [];
+}
+
+function decodeBatchBuffer(buf){
+  let txt = '';
+  try {
+    txt = new TextDecoder('utf-8').decode(buf);
+    if(txt.includes('\uFFFD')){
+      try { txt = new TextDecoder('gbk').decode(buf); }
+      catch {
+        try { txt = new TextDecoder('gb18030').decode(buf); } catch {}
+      }
+    }
+  } catch {
+    txt = '';
+  }
+  return txt;
+}
+
+function handleBatchFile(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const txt = decodeBatchBuffer(reader.result);
+    if(!txt){
+      showToast('文件读取失败或编码不支持', 'error');
+      e.target.value = '';
+      return;
+    }
+    document.getElementById('batchText').value = txt;
+    previewBatchImport();
+    e.target.value = '';
+  };
+  reader.onerror = () => {
+    showToast('文件读取失败', 'error');
+    e.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function previewBatchImport(){
+  const raw = document.getElementById('batchText').value;
+  const trimmed = raw.trim();
+  if(!trimmed){
+    showToast('请先粘贴或选择要导入的记录文本', 'warn');
+    return;
+  }
+
+  if(trimmed.startsWith('{') && /"records"\s*:/.test(trimmed)){
+    showAlert({
+      title: '无法批量导入',
+      message: '这看起来是完整 JSON 备份。\n请到首页“数据备份 → 导入恢复”进行整份恢复。'
+    });
+    return;
+  }
+
+  const parsed = parseBatchText(trimmed);
+  currentBatchParsed = parsed;
+  renderBatchPreview();
+}
+
+function renderBatchPreview(){
+  const list = document.getElementById('batchPreviewList');
+  const summary = document.getElementById('batchPreviewSummary');
+  const actions = document.getElementById('batchPreviewActions');
+  const parsed = currentBatchParsed;
+
+  if(!parsed.length){
+    summary.style.display = 'block';
+    summary.innerText = '未识别到任何记录行，请检查格式。';
+    list.innerHTML = '';
+    actions.style.display = 'none';
+    return;
+  }
+
+  const okCount = parsed.filter(x => x.status === 'ok').length;
+  const dupCount = parsed.filter(x => x.status === 'dup').length;
+  const errCount = parsed.filter(x => x.status === 'error').length;
+
+  summary.style.display = 'block';
+  summary.innerText = `共识别 ${parsed.length} 条：有效 ${okCount}，疑似重复 ${dupCount}，无法解析 ${errCount}。默认跳过无法解析行和重复行。`;
+
+  list.innerHTML = parsed.map((it, i) => {
+    const badge = it.status === 'ok'
+      ? `<span class="batch-badge batch-ok">有效</span>`
+      : it.status === 'dup'
+        ? `<span class="batch-badge batch-dup">重复</span>`
+        : `<span class="batch-badge batch-err">错误</span>`;
+
+    if(it.status === 'error'){
+      return `<div class="batch-item"><b>${i + 1}.</b> ${escapeHtml(it.original)} ${badge}<br><span style="color:#b91c1c;">${escapeHtml(it.message)}</span></div>`;
+    }
+
+    const typeText = it.type === 'full' ? '全血' : '血小板';
+    const valText = `${fmtNum(it.val)}${it.type === 'full' ? ' ml' : ' 治疗量'}`;
+    const note = it.notes.length ? `<br><span style="color:#8a6520;">${escapeHtml(it.notes.join('；'))}</span>` : '';
+    const msg = it.status === 'dup' ? `<br><span style="color:#92400e;">${escapeHtml(it.message)}</span>` : '';
+
+    return `<div class="batch-item"><b>${i + 1}.</b> ${it.date}｜${typeText} ${valText}｜${escapeHtml(it.place)} ${badge}${msg}${note}</div>`;
+  }).join('');
+
+  actions.style.display = 'block';
+  updateBatchConfirmLabel();
+}
+
+function updateBatchConfirmLabel(){
+  const includeDup = document.getElementById('batchIncludeDup').checked;
+  const okCount = currentBatchParsed.filter(x => x.status === 'ok').length;
+  const dupCount = currentBatchParsed.filter(x => x.status === 'dup').length;
+  const total = okCount + (includeDup ? dupCount : 0);
+  const btn = document.getElementById('batchConfirmBtn');
+  if(!btn) return;
+  btn.innerText = total > 0 ? `确认导入 ${total} 条记录` : '没有可导入记录';
+  btn.disabled = total <= 0;
+  btn.style.opacity = total > 0 ? '1' : '.5';
+}
+
+function confirmBatchImport(){
+  const includeDup = document.getElementById('batchIncludeDup').checked;
+  const items = currentBatchParsed.filter(x =>
+    x.status === 'ok' || (includeDup && x.status === 'dup')
+  );
+
+  if(!items.length){
+    showToast('没有可导入的有效记录', 'warn');
+    return;
+  }
+
+  items.forEach(it => {
+    data.records.push({
+      id: genId(),
+      date: it.date,
+      type: it.type,
+      val: round2(it.val),
+      place: it.place || '未填写血站'
+    });
+  });
+
+  saveLocal();
+  render();
+  refreshRecordFilters();
+  renderRecordList();
+
+  showRecView('list');
+  clearBatchText();
+  showToast(`成功导入 ${items.length} 条记录`, 'success');
 }
 
 /* ========== 文本报表 ========== */
