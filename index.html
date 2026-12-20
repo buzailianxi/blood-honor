@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="theme-color" content="#f5d16b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="献血荣誉档案" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>献血荣誉档案</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", serif;
+    background: radial-gradient(circle at top, #fff8e7 0%, #ffe9b5 45%, #f5d16b 100%);
+    color: #3b3328;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .app { max-width: 480px; margin: 0 auto; }
+  .topbar { padding: 8px 4px 14px; }
+  .topbar .title { font-size: 20px; font-weight: 700; color: #7a5a1f; letter-spacing: 1px; }
+  .topbar .subtitle { font-size: 12px; color: #a07b33; margin-top: 2px; }
+
+  .honor-card {
+    background: linear-gradient(160deg, #fff7d9 0%, #ffe28a 45%, #f5c74b 100%);
+    border-radius: 22px; padding: 18px; position: relative; overflow: hidden;
+    box-shadow: 0 20px 45px rgba(181,135,25,.25), inset 0 0 0 1px rgba(255,255,255,.6);
+  }
+  .honor-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(255,255,255,.45), transparent 25%),
+      radial-gradient(circle at 90% 0%, rgba(255,255,255,.35), transparent 30%);
+  }
+  .honor-name {
+    margin-top: 8px; font-size: 26px; font-weight: 800; color: #6b4d12;
+    letter-spacing: 2px; cursor: pointer; padding: 4px 6px; margin-left: -6px;
+    border-radius: 8px; width: fit-content;
+  }
+  .honor-name:hover { background: rgba(255,255,255,.35); }
+  .honor-sub { margin-top: 4px; font-size: 13px; color: #8a6520; line-height: 1.6; }
+
+  .envelope {
+    background: #fffdf6; border-radius: 18px; margin-top: 16px; padding: 16px;
+    position: relative; border: 1px solid #f1e3b7;
+    box-shadow: 0 10px 24px rgba(121,91,23,.12);
+  }
+  .envelope::before {
+    content: ""; position: absolute; top: -1px; left: 16px; right: 16px; height: 14px;
+    background: linear-gradient(180deg,#f5c74b,#ffe28a);
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+    border-radius: 10px 10px 0 0;
+  }
+  .blood-type {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; background: #fff1f0; border: 1px solid #f5d0cc;
+    border-radius: 12px; font-size: 13px; color: #b1432c; cursor: pointer;
+  }
+  .blood-type:hover { background: #ffe7e5; }
+  .blood-type b { font-size: 18px; }
+
+  .stat-area { margin-top: 14px; }
+  .stat-main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-extra { margin-top: 10px; }
+  .stat-item { border-radius: 14px; padding: 14px 12px; text-align: center; border: 1px solid #f1e3b7; }
+  .stat-main .stat-item { background: linear-gradient(145deg, #fff7d9, #ffe9b5); }
+  .stat-extra .stat-item { background: #fff7d9; }
+  .stat-item .num { font-weight: 800; color: #7a5a1f; font-size: 20px; }
+  .stat-main .num { font-size: 24px; }
+  .stat-item .lbl { margin-top: 4px; font-size: 12px; color: #8a6520; }
+
+  .collapse-wrap {
+    margin-top: 12px; background: #faf3df; border: 1px solid #f1e3b7; border-radius: 14px;
+  }
+  .collapse-head {
+    padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; font-size: 13px; font-weight: bold; color: #6b4d12;
+  }
+  .collapse-head:hover { background: rgba(0,0,0,.04); border-radius: 14px; }
+  .collapse-body { padding: 0 14px 12px; display: none; }
+  .collapse-body.open { display: block; }
+
+  .detail-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .detail-tab {
+    flex: 1; padding: 8px 2px; border-radius: 10px; border: 1px solid #e7d39b;
+    background: #fffdf6; color: #8a6520; font-size: 12px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .detail-tab.active {
+    background: linear-gradient(135deg,#ffcf5c,#e5a200);
+    color: #fff; border-color: transparent;
+  }
+
+  .ok-text { color: #166534; font-weight: 600; }
+  .wait-text { color: #c2410c; font-weight: 600; }
+
+  .org-item-full {
+    background: #fffdf6; border: 1px solid #f1e3b7; border-radius: 12px;
+    padding: 12px; margin-bottom: 8px;
+  }
+  .org-item-full:last-child { margin-bottom: 0; }
+  .org-station-name { font-size: 14px; font-weight: bold; color: #6b4d12; margin-bottom: 6px; }
+  .org-row { font-size: 12px; color: #8a6520; line-height: 1.7; }
+
+  .progress-section { margin-top: 16px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 13px; color: #6b4d12; margin-bottom: 8px; }
+  .progress-bar { width: 100%; height: 12px; background: #f1e3b7; border-radius: 999px; overflow: hidden; position: relative; }
+  .progress-fill {
+    height: 100%; width: 0; position: relative; z-index: 1;
+    background: linear-gradient(90deg, #ffcf5c, #f2a900);
+    border-radius: 999px; transition: width .4s ease;
+  }
+  .progress-bar .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(122,90,31,.35); z-index: 2; }
+  .progress-tip { margin-top: 8px; font-size: 12px; color: #8a6520; line-height: 1.6; white-space: pre-line; }
+
+  .grid-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .func-card {
+    background: #fffdf6; border-radius: 16px; padding: 14px; border: 1px solid #f1e3b7;
+    box-shadow: 0 8px 20px rgba(121,91,17,.1); cursor: pointer; transition: .15s;
+  }
+  .func-card:active { transform: scale(.97); }
+  .func-card .icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(145deg,#ffe28a,#f5c74b);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 10px;
+  }
+  .func-card .title { font-size: 14px; font-weight: 700; color: #6b4d12; }
+  .func-card .desc { margin-top: 4px; font-size: 12px; color: #8a6520; line-height: 1.5; }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(60,44,12,.5);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    background: #fffdf6; border-radius: 20px; width: 100%; max-width: 440px;
+    max-height: 85vh; overflow-y: auto; padding: 20px;
+    border: 1px solid #f1e3b7; position: relative; z-index: 2;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; color: #6b4d12; margin-bottom: 14px; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; color: #8a6520; margin-bottom: 6px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid #e7d39b; background: #fff; font-size: 14px; color: #3b3328;
+  }
+  .form-row textarea[readonly] { background: #faf3df; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .modal-actions button { flex: 1; min-width: 100px; }
+  button { border: none; border-radius: 12px; padding: 11px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: linear-gradient(135deg,#ffcf5c,#e5a200); color: #fff; }
+  .btn-ghost { background: #fffdf6; color: #7a5a1f; border: 1px solid #f1e3b7; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+
+  .help-text { font-size: 13px; color: #444; line-height: 1.75; }
+  .help-text .help-sec { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #f1e3b7; }
+  .help-text .help-sec:last-child { border-bottom: none; margin-bottom: 0; }
+  .help-text .help-title { font-weight: 700; color: #6b4d12; margin-bottom: 4px; }
+  .help-text .help-item { margin-left: 2px; }
+  .help-text .help-note { color: #a07b33; font-size: 12px; }
+
+  .award-item { padding: 8px 0; border-bottom: 1px dashed #f1e3b7; font-size: 14px; }
+  .record-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px dashed #f1e3b7;
+  }
+  .record-item:last-child { border-bottom: none; }
+  .record-date { font-weight: bold; font-size: 15px; color: #6b4d12; }
+  .record-meta { font-size: 12px; color: #8a6520; margin-top: 4px; }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+  .tag-full { background: #ffe4dc; color: #b1432c; }
+  .tag-plate { background: #dff0ff; color: #1f5fbf; }
+  .empty { text-align: center; padding: 30px 0; color: #a07b33; font-size: 13px; }
+  .warn-text { color: #c2410c; font-size: 12px; margin: 4px 0; white-space: pre-line; }
+  .filter-bar { margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-bar select {
+    flex: 1; min-width: 88px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid #e7d39b; background: #fff; font-size: 13px; color: #3b3328;
+  }
+  #reportText { width: 100%; min-height: 220px; white-space: pre-wrap; }
+  .backup-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px dashed #f1e3b7; font-size: 12px; color: #8a6520;
+  }
+  .backup-item:last-child { border-bottom: none; }
+  .tip-box {
+    font-size: 12px; color: #8a6520; line-height: 1.6;
+    background: #faf3df; border: 1px solid #f1e3b7; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 12px;
+  }
+
+  .dialog-box { max-width: 360px; }
+  .dialog-msg {
+    font-size: 14px; color: #3b3328; line-height: 1.75;
+    white-space: pre-line; max-height: 50vh; overflow-y: auto;
+  }
+  .dialog-box .modal-actions { margin-top: 18px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(59,51,40,.92); color: #fff;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    max-width: 86vw; text-align: center;
+    z-index: 90; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #166534; }
+  .toast.warn { background: #c2410c; }
+  .toast.error { background: #b91c1c; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title">献血荣誉档案</div>
+    <div class="subtitle">每一次捐献，都在累积生命的勋章</div>
+  </div>
+
+  <div class="honor-card">
+    <div class="honor-name" id="honorName" onclick="openProfileModal()">爱心献血者</div>
+    <div class="honor-sub" id="honorSub">从最早献血至今的荣誉累积</div>
+
+    <div class="envelope">
+      <div class="blood-type" onclick="openProfileModal()">血型：<b id="bloodType">未填写</b></div>
+
+      <div class="stat-area">
+        <div class="stat-main">
+          <div class="stat-item">
+            <div class="num" id="totalBlood">0</div>
+            <div class="lbl">全血总量（ml）</div>
+          </div>
+          <div class="stat-item">
+            <div class="num" id="totalPlate">0</div>
+            <div class="lbl">血小板（治疗量）</div>
+          </div>
+        </div>
+        <div class="stat-extra">
+          <div class="stat-item">
+            <div class="num" id="totalEqMl">0</div>
+            <div class="lbl">总等效献血（ml，含历史血小板折算）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collapse-wrap">
+        <div class="collapse-head" onclick="toggleCollapse('ndBody')">📅 下次献血间隔参考 <span id="ndSign">▶</span></div>
+        <div class="collapse-body" id="ndBody"><div id="nextDonateHtml"></div></div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-head">
+          <span id="progressLabel">铜奖进度</span>
+          <span id="progressText">0 / 40</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="tick" id="tickCopper"></span>
+          <span class="tick" id="tickSilver"></span>
+        </div>
+        <div class="progress-tip" id="progressTip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-cards">
+    <div class="func-card" onclick="openRecordModal()">
+      <div class="icon">📋</div>
+      <div class="title">献血记录与统计</div>
+      <div class="desc">记录、按血站 / 按年度统计、文本报表</div>
+    </div>
+    <div class="func-card" onclick="openAwardModal()">
+      <div class="icon">🏅</div>
+      <div class="title">历史荣誉登记</div>
+      <div class="desc">登记各批次奉献奖，记录本次申报血站</div>
+    </div>
+    <div class="func-card" onclick="openBackupModal()">
+      <div class="icon">💾</div>
+      <div class="title">数据备份</div>
+      <div class="desc">JSON 导出 / 导入与历史快照恢复</div>
+    </div>
+    <div class="func-card" onclick="openHelpModal()">
+      <div class="icon">📖</div>
+      <div class="title">使用说明</div>
+      <div class="desc">评奖规则与操作指引</div>
+    </div>
+  </div>
+</div>
+
+<!-- 基本信息 -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-title">基本信息</div>
+    <div class="form-row">
+      <label>昵称</label>
+      <input id="inputNick" placeholder="输入你的昵称">
+    </div>
+    <div class="form-row">
+      <label>血型</label>
+      <select id="inputBlood">
+        <option value="">未填写</option>
+        <option value="A">A型</option>
+        <option value="B">B型</option>
+        <option value="AB">AB型</option>
+        <option value="O">O型</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveProfile()">保存</button>
+      <button class="btn-ghost" onclick="closeModal('profileModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 记录中心 -->
+<div class="modal" id="recordModal">
+  <div class="modal-box">
+    <div class="modal-title">献血记录与统计</div>
+
+    <div class="detail-tabs" id="recTabs">
+      <button class="detail-tab active" id="recTabList" onclick="switchRecTab('list')">记录</button>
+      <button class="detail-tab" id="recTabOrg" onclick="switchRecTab('org')">按血站</button>
+      <button class="detail-tab" id="recTabYear" onclick="switchRecTab('year')">按年度</button>
+      <button class="detail-tab" id="recTabReport" onclick="switchRecTab('report')">文本报表</button>
+    </div>
+
+    <div id="recListView">
+      <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openAddRec()">+ 新增献血记录</button>
+      <div class="filter-bar">
+        <select id="filterStation"><option value="">全部血站</option></select>
+        <select id="filterYear"><option value="">全部年份</option></select>
+        <select id="filterType">
+          <option value="">全部类型</option>
+          <option value="full">全血</option>
+          <option value="plate">血小板</option>
+        </select>
+      </div>
+      <div id="recordSummary" style="font-size:12px;color:#8a6520;margin-bottom:8px;line-height:1.6;"></div>
+      <div id="recordListWrap"></div>
+    </div>
+
+    <div id="recOrgView" style="display:none;">
+      <div id="orgList"></div>
+    </div>
+
+    <div id="recYearView" style="display:none;">
+      <div id="yearList"></div>
+    </div>
+
+    <div id="recReportView" style="display:none;">
+      <div class="tip-box">这是给血站 / 人工核对的文本报表；整份档案迁移或恢复请用首页“数据备份”的 JSON。</div>
+      <textarea id="reportText" readonly></textarea>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="copyReport()">复制文本报表</button>
+        <button class="btn-ghost" onclick="switchRecTab('list')">返回记录</button>
+      </div>
+    </div>
+
+    <div id="recFormView" style="display:none;">
+      <div class="modal-title" id="addRecTitle">新增献血记录</div>
+      <input type="hidden" id="editRecId">
+      <div class="form-row">
+        <label>日期</label>
+        <input type="date" id="recDate" oninput="updateRecWarn()">
+      </div>
+      <div class="form-row">
+        <label>类型</label>
+        <select id="recType" onchange="updateRecWarn()">
+          <option value="full">全血</option>
+          <option value="plate">单采血小板</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>数值（全血 ml / 血小板治疗量，支持小数如 1.2、1.5）</label>
+        <input type="number" id="recVal" min="0.1" step="0.1" oninput="updateRecWarn()">
+      </div>
+      <div class="form-row">
+        <label>献血地点（选择已有或输入新血站）</label>
+        <select id="recPlaceSelect"><option value="">--手动输入新血站--</option></select>
+      </div>
+      <div class="form-row">
+        <input type="text" id="recPlaceInput" placeholder="手动输入血站名称" oninput="updateRecWarn()">
+      </div>
+      <div class="warn-text" id="recWarn"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveRecItem()">保存</button>
+        <button class="btn-ghost" onclick="cancelRecForm()">取消</button>
+      </div>
+    </div>
+
+    <div class="modal-actions" id="recCommonClose">
+      <button class="btn-ghost" onclick="closeModal('recordModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 历史荣誉 -->
+<div class="modal" id="awardModal">
+  <div class="modal-box">
+    <div class="modal-title">历史无偿献血奉献奖登记</div>
+    <div class="form-row">
+      <label>操作模式</label>
+      <select id="awardOpMode">
+        <option value="add">➕ 新增一条荣誉记录</option>
+        <option value="edit">✏ 编辑已有记录（请在下方选择）</option>
+      </select>
+    </div>
+    <div class="form-row" id="editAwardSelectWrap">
+      <label>选择要编辑的记录</label>
+      <select id="editAwardSel"><option value="">--请选择--</option></select>
+    </div>
+    <div class="form-row">
+      <label>表彰批次（示例：2020-2021）</label>
+      <input id="awardBatch" placeholder="例如 2026-2027">
+    </div>
+    <div class="form-row">
+      <label>获得奖项</label>
+      <select id="awardLevel">
+        <option value="copper">铜奖（≥20，不累减）</option>
+        <option value="silver">银奖（≥30，不累减）</option>
+        <option value="gold">金奖（≥40，登记后扣除40次）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>本次申报血站（只能选一家有记录的血站）</label>
+      <select id="awardApplyStation"></select>
+    </div>
+    <div id="awardListBox"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="addOrSaveAward()">保存</button>
+      <button class="btn-danger btn-sm" id="awardDelBtn" style="display:none;" onclick="deleteSelectedAward()">删除本条</button>
+      <button class="btn-ghost" onclick="closeModal('awardModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 备份 -->
+<div class="modal" id="backupModal">
+  <div class="modal-box">
+    <div class="modal-title">数据备份与恢复（JSON）</div>
+    <div class="tip-box">JSON 用于整份档案迁移或恢复；给血站核对的文本报表请到「献血记录与统计 → 文本报表」复制。</div>
+
+    <div class="detail-tabs">
+      <button class="detail-tab active" id="backupTabExport" onclick="switchBackupTab('export')">导出备份</button>
+      <button class="detail-tab" id="backupTabImport" onclick="switchBackupTab('import')">导入恢复</button>
+    </div>
+
+    <div id="backupExportView">
+      <div class="form-row">
+        <label>当前档案 JSON（只读）</label>
+        <textarea id="backupExportText" rows="8" readonly></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="doExport()">复制 JSON 备份</button>
+      </div>
+    </div>
+
+    <div id="backupImportView" style="display:none;">
+      <div class="form-row">
+        <label>粘贴之前保存的 JSON 备份</label>
+        <textarea id="backupImportText" rows="8" placeholder="在此粘贴 JSON 备份文本..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger" onclick="doOverwrite()">覆盖恢复</button>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-top:14px;">
+      <label>历史备份（最近5份，可一键恢复）</label>
+      <div id="backupList"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('backupModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帮助 -->
+<div class="modal" id="helpModal">
+  <div class="modal-box">
+    <div class="modal-title">使用说明 &amp; 评奖规则</div>
+    <div class="help-text">
+      <div class="help-sec">
+        <div class="help-title">1. 基本信息与献血记录</div>
+        <div class="help-item">① 点击昵称或血型打开“基本信息”弹窗，可同时修改昵称和血型。</div>
+        <div class="help-item">② 点击“献血记录与统计”打开记录中心，顶部切换 记录 / 按血站 / 按年度 / 文本报表 四个视图。</div>
+        <div class="help-item">③ 记录视图点“+ 新增献血记录”进入表单；点记录右侧“编辑”进入表单修改；保存后自动回到记录列表。</div>
+        <div class="help-item">④ 填写日期、类型（全血 / 单采血小板）、数值（全血填 ml，血小板填治疗量，支持 1.2、1.5 等小数）和血站名称。</div>
+        <div class="help-item">⑤ 血站可从已有列表选择，也可手动输入新血站。</div>
+        <div class="help-item">⑥ 录入时会实时提醒：同日期同血站重复、同日期其他血站已有记录、与全局最近一次献血间隔不足、单采血小板近12个月超24次或估算采集总量超10L、日期晚于今天、全血不足200ml、单次血小板超过2治疗量；仅警告不强制拦截，确认后仍可保存。</div>
+        <div class="help-item">⑦ 记录视图支持按血站、年份、类型筛选，并显示筛选后的条数、全血、血小板、等效血量和折算次数。</div>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-title">2. 统计口径与折算规则</div>
+        <div class="help-item">① 全血：按实际毫升折算，每 200ml 计 1 次（如 200ml=1 次、300ml=1.5 次、400ml=2 次）。</div>
+        <div class="help-item">② 血小板（2010-01-01 及以后）：按实际治疗量折算，1 治疗量计 1 次（如 1.2 治疗量=1.2 次、1.5 治疗量=1.5 次、2 治疗量=2 次）。</div>
+        <div class="help-item">③ 血小板（2010-01-01 之前，历史规则）：每 1 治疗量计 4 次，按实际治疗量比例折算。</div>
+        <div class="help-item">④ 总等效献血量：全血按实际 ml 计算；血小板按上述日期规则分别按 800ml 或 200ml/治疗量折算。</div>
+        <div class="help-item">⑤ 首页显示最早献血日期及献血时长（自动按年月计算，不足 1 个月显示天数）。</div>
+        <div class="help-item">⑥ “按血站 / 按年度”统计在“献血记录与统计”弹窗内查看。</div>
+        <div class="help-item">⑦ 各血站明细会分别统计献血人次、全血/血小板量、等效血量及本地评奖次数，方便核对“三免卡”等地方政策。</div>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-title">3. 无偿献血奉献奖评奖标准</div>
+        <div class="help-item">① 铜奖：累计献血次数 ≥ 20 次。</div>
+        <div class="help-item">② 银奖：累计献血次数 ≥ 30 次。</div>
+        <div class="help-item">③ 金奖：累计献血次数 ≥ 40 次。</div>
+        <div class="help-item">④ 终身荣誉奖：累计第 3 次获得金奖时，系统按批次年份排序后自动同步生成 1 条终身荣誉奖，并紧跟在第 3 次金奖的下一条显示；第 4 次及以后金奖不再重复生成，终身荣誉奖始终只保留 1 条，无需也不可手动登记。</div>
+        <div class="help-item">⑤ 首页进度条以金奖门槛（40 次）为满值，并标出铜奖（20 次）、银奖（30 次）刻度。</div>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-title">4. 历史荣誉登记与次数扣减</div>
+        <div class="help-item">① 点击“历史荣誉登记”登记各批次已获奉献奖，并选择该批次申报血站。</div>
+        <div class="help-item">② 多地献血申报国家奉献奖：每一批次申报只能选择 1 家曾经献过血的血站作为申报地。</div>
+        <div class="help-item">③ 登记金奖：系统自动从“评奖可用次数”中扣除 40 次，剩余次数继续累积下一轮。</div>
+        <div class="help-item">④ 登记铜奖、银奖不扣减评奖可用次数；累计第 3 次金奖时系统自动生成终身荣誉奖并排在它下一条，不额外扣减次数；第 4 次及以后金奖不重复生成终身荣誉奖。</div>
+        <div class="help-item">⑤ “满足申报条件”≠“已经拿到奖项”；只有登记荣誉记录后才扣减次数。</div>
+        <div class="help-item">⑥ 支持编辑、删除已登记荣誉记录；如果删除或修改金奖导致不足 3 次，自动生成的终身荣誉奖会同步移除；回到第 3 次金奖时会重新生成。</div>
+        <div class="help-item">⑦ 登记荣誉时会检测同批次/同奖项重复、同批次其他奖项，提醒后确认仍可保存。</div>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-title">5. 下次献血间隔与血小板年度上限参考</div>
+        <div class="help-item">① 根据最近一次献血记录，推算下次可献全血 / 血小板的最早日期。</div>
+        <div class="help-item">② 参考间隔：全血→全血 180 天；血小板→血小板 14 天；全血→血小板 90 天；血小板→全血 28 天。</div>
+        <div class="help-item">③ 单采血小板年度上限：近 12 个月最多 24 次，且估算采集总量不超过 10L（10000ml）；估算方式按每治疗量约 200ml 计算。</div>
+        <div class="help-item">④ 全血受 180 天间隔约束（一年自然最多 2 次），不参与单采血小板的年度 24 次 / 10L 上限。</div>
+        <div class="help-item help-note">⚠ 间隔与采集量估算仅供法规参考，实际能否献血以血站现场体检筛查结果为准。</div>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-title">6. 文本报表与数据备份</div>
+        <div class="help-item">① 给血站核对：进入“献血记录与统计 → 文本报表”，复制个人献血与荣誉汇总报表。</div>
+        <div class="help-item">② 整份迁移：进入“数据备份 → 导出备份”，点“复制 JSON 备份”。</div>
+        <div class="help-item">③ 整份恢复：进入“数据备份 → 导入恢复”，粘贴 JSON 后点“覆盖恢复”；恢复前会显示摘要并二次确认。</div>
+        <div class="help-item">④ 每次保存会自动保留最近 5 份历史备份，可在数据备份弹窗下方一键恢复。</div>
+        <div class="help-item">⑤ 所有数据仅保存在当前浏览器本地存储（localStorage），换设备或清缓存前请复制 JSON 备份。</div>
+        <div class="help-item help-note">ℹ️ 代码预览 / 无痕模式等环境若限制本地存储，会自动降级为当前页面内存模式，数据仅本次会话有效。</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('helpModal')">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自定义确认 / 提示弹窗 -->
+<div class="modal" id="dialogModal">
+  <div class="modal-box dialog-box">
+    <div class="modal-title" id="dialogTitle">提示</div>
+    <div class="dialog-msg" id="dialogMessage"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="dialogCancelBtn" onclick="resolveDialog(false)">取消</button>
+      <button class="btn-primary" id="dialogOkBtn" onclick="resolveDialog(true)">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div id="toast" class="toast"></div>
+
+<script>
+const CONFIG = {
+  fullMlPerTime: 200,
+  plateEqMl: 200,
+  plateYearLimit: 24,
+  plateMlPerUnit: 200,
+  plateYearMlLimit: 10000,
+  plateHistoryCutoff: '2010-01-01',
+  plateOldTimesPerUnit: 4,
+  plateOldEqMl: 800,
+  intervals: { fullAfterFull: 180, plateAfterPlate: 14, fullAfterPlate: 28, plateAfterFull: 90 },
+  award: {
+    copper: { name: '铜奖', threshold: 20, deduct: 0 },
+    silver: { name: '银奖', threshold: 30, deduct: 0 },
+    gold: { name: '金奖', threshold: 40, deduct: 40 },
+    lifetime: { name: '终身荣誉奖', threshold: 0, deduct: 0 }
+  },
+  lifetimeGoldCount: 3,
+  backupKeep: 5
+};
+
+const MS_DAY = 86400000;
+const AWARD_NAME = { copper: '铜奖', silver: '银奖', gold: '金奖', lifetime: '终身荣誉奖' };
+
+let idSeq = 0;
+const genId = () => `r${Date.now().toString(36)}${(++idSeq).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const fmtNum = n => round2(n).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+
+function parseDate(s){
+  if(!s) return null;
+  const p = String(s).split('-').map(Number);
+  if(p.length === 3 && p.every(n => !isNaN(n))) return new Date(p[0], p[1] - 1, p[2]);
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+const fmtDate = d => d && !isNaN(d.getTime())
+  ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  : '';
+const diffDays = (a, b) => Math.round((a - b) / MS_DAY);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ========== 自定义弹窗与 Toast ========== */
+let dialogResolver = null;
+let toastTimer = null;
+
+function showToast(msg, type = ''){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.innerText = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.className = 'toast' + (type ? ' ' + type : '');
+  }, 2400);
+}
+
+function openDialog({ title = '提示', message = '', okText = '确定', cancelText = '取消', danger = false, showCancel = true }){
+  return new Promise(resolve => {
+    if(dialogResolver){
+      const old = dialogResolver;
+      dialogResolver = null;
+      old(false);
+    }
+    dialogResolver = resolve;
+    document.getElementById('dialogTitle').innerText = title;
+    document.getElementById('dialogMessage').innerText = message;
+    const okBtn = document.getElementById('dialogOkBtn');
+    const cancelBtn = document.getElementById('dialogCancelBtn');
+    okBtn.innerText = okText;
+    okBtn.className = danger ? 'btn-danger' : 'btn-primary';
+    cancelBtn.innerText = cancelText;
+    cancelBtn.style.display = showCancel ? 'block' : 'none';
+    openModal('dialogModal');
+  });
+}
+
+function resolveDialog(val){
+  closeModal('dialogModal');
+  if(dialogResolver){
+    const r = dialogResolver;
+    dialogResolver = null;
+    r(val);
+  }
+}
+
+const askConfirm = opts => openDialog({ ...opts, showCancel: true });
+const showAlert = opts => typeof opts === 'string'
+  ? openDialog({ message: opts, showCancel: false })
+  : openDialog({ ...opts, showCancel: false });
+
+function syncBodyScroll(){
+  document.body.style.overflow = document.querySelector('.modal.show') ? 'hidden' : '';
+}
+function openModal(id){ document.getElementById(id).classList.add('show'); syncBodyScroll(); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); syncBodyScroll(); }
+
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => {
+    if(e.target === m){
+      if(m.id === 'dialogModal'){
+        resolveDialog(false);
+      } else {
+        m.classList.remove('show');
+        syncBodyScroll();
+      }
+    }
+  });
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    const dm = document.getElementById('dialogModal');
+    if(dm && dm.classList.contains('show')){
+      resolveDialog(false);
+      return;
+    }
+    document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+    syncBodyScroll();
+  }
+});
+
+function getBatchStartYear(batch){
+  const m = String(batch || '').match(/(\d{4})/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function computeDonateDuration(firstDateStr){
+  if(!firstDateStr) return '';
+  const start = parseDate(firstDateStr);
+  if(!start) return '';
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  if(start > now) return '0天';
+
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  let days = now.getDate() - start.getDate();
+
+  if(days < 0){
+    months--;
+    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if(months < 0){
+    years--;
+    months += 12;
+  }
+
+  if(years > 0) return months > 0 ? `${years}年${months}个月` : `${years}年`;
+  if(months > 0) return `${months}个月`;
+  return `${Math.max(0, days)}天`;
+}
+
+function normalizeData(raw){
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const info = d.info && typeof d.info === 'object' ? d.info : {};
+  const seenRec = new Set();
+  const seenAward = new Set();
+
+  const records = (Array.isArray(d.records) ? d.records : [])
+    .filter(r => r && typeof r === 'object')
+    .map(r => {
+      const rawId = (r.id != null && String(r.id).trim()) ? String(r.id).trim() : '';
+      let id = /^[A-Za-z0-9_-]{1,64}$/.test(rawId) ? rawId : genId();
+      while(seenRec.has(id)) id = genId();
+      seenRec.add(id);
+      const val = Number(r.val);
+      return {
+        id,
+        date: typeof r.date === 'string' ? r.date : '',
+        type: r.type === 'plate' ? 'plate' : 'full',
+        val: isFinite(val) && val > 0 ? round2(val) : 0,
+        place: String(r.place == null ? '' : r.place).trim()
+      };
+    })
+    .filter(r => r.date && r.val > 0);
+
+  const awardHistory = (Array.isArray(d.awardHistory) ? d.awardHistory : [])
+    .filter(a => a && typeof a === 'object')
+    .map(a => {
+      const rawId = (a.id != null && String(a.id).trim()) ? String(a.id).trim() : '';
+      let id = /^[A-Za-z0-9_-]{1,64}$/.test(rawId) ? rawId : genId();
+      while(seenAward.has(id)) id = genId();
+      seenAward.add(id);
+      return {
+        id,
+        batch: String(a.batch == null ? '' : a.batch).trim(),
+        level: AWARD_NAME[a.level] ? a.level : 'copper',
+        applyStation: String(a.applyStation == null ? '' : a.applyStation).trim()
+      };
+    });
+
+  return {
+    info: {
+      nick: String(info.nick == null ? '' : info.nick).trim(),
+      blood: String(info.blood == null ? '' : info.blood).trim()
+    },
+    records,
+    awardHistory
+  };
+}
+
+/* ========== 本地存储可用性检测 & 初始化 ========== */
+function testLocalStorage(){
+  try {
+    const k = '__blood_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let storageAvailable = testLocalStorage();
+let data;
+
+if(storageAvailable){
+  try {
+    const raw = localStorage.getItem('bloodData');
+    if(raw){
+      data = normalizeData(JSON.parse(raw));
+    }else{
+      data = normalizeData(null);
+    }
+  } catch {
+    data = normalizeData(null);
+    showAlert({
+      title: '数据解析异常',
+      message: '本地存储中的档案 JSON 解析失败，已暂时启用空档案（尚未覆盖原存储）。\n\n请用备份 JSON 恢复，或继续使用后重新保存覆盖。'
+    });
+  }
+} else {
+  data = normalizeData(null);
+  setTimeout(() => {
+    showToast('当前预览/隐私环境不支持本地存储，数据仅当前页面有效', 'warn');
+  }, 350);
+}
+
+function saveLocal(){
+  if(!storageAvailable) return;
+  try {
+    const prev = localStorage.getItem('bloodData');
+    if(prev){
+      let backups = [];
+      try { backups = JSON.parse(localStorage.getItem('bloodData_backups') || '[]'); } catch {}
+      if(!Array.isArray(backups)) backups = [];
+      backups.unshift({ t: Date.now(), raw: prev });
+      localStorage.setItem('bloodData_backups', JSON.stringify(backups.slice(0, CONFIG.backupKeep)));
+    }
+    localStorage.setItem('bloodData', JSON.stringify(data));
+  } catch (e) {
+    showAlert({
+      title: '保存失败',
+      message: `本地保存失败：${e.message}\n可能处于隐私模式或存储空间已满，请及时导出备份。`
+    });
+  }
+}
+
+function syncLifetimeAward(doSave = true){
+  let changed = false;
+
+  if(data.awardHistory.some(i => i.level === 'lifetime')){
+    data.awardHistory = data.awardHistory.filter(i => i.level !== 'lifetime');
+    changed = true;
+  }
+
+  const golds = data.awardHistory
+    .map((it, idx) => ({ it, idx }))
+    .filter(x => x.it.level === 'gold')
+    .sort((a, b) => {
+      const ya = getBatchStartYear(a.it.batch);
+      const yb = getBatchStartYear(b.it.batch);
+      if(ya !== yb) return ya - yb;
+      return a.idx - b.idx;
+    });
+
+  if(golds.length >= CONFIG.lifetimeGoldCount){
+    const third = golds[CONFIG.lifetimeGoldCount - 1];
+    const lifeObj = {
+      id: genId(),
+      batch: third.it.batch || '累计3次金奖',
+      level: 'lifetime',
+      applyStation: third.it.applyStation || ''
+    };
+    data.awardHistory.splice(third.idx + 1, 0, lifeObj);
+    changed = true;
+  }
+
+  if(changed && doSave) saveLocal();
+}
+
+function computeStats(d = data){
+  const rec = d.records || [];
+  let totalBlood = 0, totalPlate = 0, rawTimes = 0, totalEqMl = 0;
+  let firstDateStr = null, lastRec = null;
+  let oldPlateRecords = 0, oldPlateBonusTimes = 0, oldPlateBonusEqMl = 0;
+  const orgStat = {}, yearStat = {};
+  const cutoff = parseDate(CONFIG.plateHistoryCutoff);
+
+  rec.forEach(r => {
+    const ml = r.type === 'full' ? (Number(r.val) || 0) : 0;
+    const pt = r.type === 'plate' ? (Number(r.val) || 0) : 0;
+    const dt = parseDate(r.date);
+    const isOldPlate = r.type === 'plate' && dt && cutoff && dt < cutoff;
+
+    let times;
+    if(r.type === 'full'){
+      times = ml / CONFIG.fullMlPerTime;
+    } else {
+      if(isOldPlate){
+        times = pt * CONFIG.plateOldTimesPerUnit;
+        oldPlateRecords++;
+        oldPlateBonusTimes += pt * (CONFIG.plateOldTimesPerUnit - 1);
+        oldPlateBonusEqMl += pt * (CONFIG.plateOldEqMl - CONFIG.plateEqMl);
+      } else {
+        times = pt;
+      }
+    }
+
+    times = round2(times);
+    const eq = r.type === 'full'
+      ? ml
+      : pt * (isOldPlate ? CONFIG.plateOldEqMl : CONFIG.plateEqMl);
+
+    totalBlood = round2(totalBlood + ml);
+    totalPlate = round2(totalPlate + pt);
+    rawTimes = round2(rawTimes + times);
+    totalEqMl = round2(totalEqMl + eq);
+
+    const place = String(r.place || '').trim() || '未填写血站';
+    if(!orgStat[place]) orgStat[place] = { count: 0, blood: 0, plate: 0, eqMl: 0, localTimes: 0 };
+    orgStat[place].count++;
+    orgStat[place].blood = round2(orgStat[place].blood + ml);
+    orgStat[place].plate = round2(orgStat[place].plate + pt);
+    orgStat[place].eqMl = round2(orgStat[place].eqMl + eq);
+    orgStat[place].localTimes = round2(orgStat[place].localTimes + times);
+
+    if(dt){
+      const y = dt.getFullYear();
+      if(!yearStat[y]) yearStat[y] = { count: 0, blood: 0, plate: 0, times: 0, eqMl: 0 };
+      yearStat[y].count++;
+      yearStat[y].blood = round2(yearStat[y].blood + ml);
+      yearStat[y].plate = round2(yearStat[y].plate + pt);
+      yearStat[y].times = round2(yearStat[y].times + times);
+      yearStat[y].eqMl = round2(yearStat[y].eqMl + eq);
+
+      if(!firstDateStr || r.date < firstDateStr) firstDateStr = r.date;
+      if(!lastRec || dt > parseDate(lastRec.date)) lastRec = r;
+    }
+  });
+
+  oldPlateBonusTimes = round2(oldPlateBonusTimes);
+  oldPlateBonusEqMl = round2(oldPlateBonusEqMl);
+  totalBlood = round2(totalBlood);
+  totalPlate = round2(totalPlate);
+  rawTimes = round2(rawTimes);
+  totalEqMl = round2(totalEqMl);
+
+  const goldCnt = (d.awardHistory || []).filter(i => i.level === 'gold').length;
+  const lifetimeCnt = (d.awardHistory || []).filter(i => i.level === 'lifetime').length;
+  const awardTimes = Math.max(0, round2(rawTimes - goldCnt * CONFIG.award.gold.deduct));
+
+  return {
+    totalBlood, totalPlate, rawTimes, totalEqMl,
+    orgStat, yearStat, firstDateStr, lastRec,
+    goldCnt, lifetimeCnt, awardTimes,
+    oldPlateRecords, oldPlateBonusTimes, oldPlateBonusEqMl
+  };
+}
+
+function getLast12MonthPlateSummary(records, startDt, endDt){
+  const plateList = records.filter(r => {
+    if(r.type !== 'plate') return false;
+    const d = parseDate(r.date);
+    return d && d >= startDt && (!endDt || d <= endDt);
+  });
+  const plateUnits = round2(plateList.reduce((s, r) => s + (Number(r.val) || 0), 0));
+  const plateMl = round2(plateUnits * CONFIG.plateMlPerUnit);
+  return {
+    list: plateList,
+    count: plateList.length,
+    units: plateUnits,
+    ml: plateMl
+  };
+}
+
+const collapseState = {};
+function toggleCollapse(id){
+  const dom = document.getElementById(id);
+  if(!dom) return;
+  collapseState[id] = !collapseState[id];
+  dom.classList.toggle('open', collapseState[id]);
+  const sign = document.getElementById(id.replace('Body', 'Sign'));
+  if(sign) sign.textContent = collapseState[id] ? '▼' : '▶';
+}
+
+/* ========== 公共函数 ========== */
+async function copyText(text, textareaEl, okMsg){
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg, 'success');
+  } catch {
+    if(textareaEl){
+      textareaEl.value = text;
+      textareaEl.select();
+      textareaEl.setSelectionRange(0, textareaEl.value.length);
+    }
+    const ok = document.execCommand && document.execCommand('copy');
+    showToast(ok ? okMsg : '复制失败，请手动选中文本复制', ok ? 'success' : 'error');
+  }
+}
+
+function refreshRecordFilters(){
+  refreshStationFilter();
+  refreshYearFilter();
+}
+
+function renderStatCards(containerId, entries, titleFn, line1Fn, line2Fn, emptyText){
+  const dom = document.getElementById(containerId);
+  if(!dom) return;
+  if(!entries.length){
+    dom.innerHTML = `<div style="padding:8px 0;color:#888;font-size:13px;">${emptyText}</div>`;
+    return;
+  }
+  dom.innerHTML = entries.map(item => {
+    const title = escapeHtml(titleFn(item));
+    return `<div class="org-item-full">
+      <div class="org-station-name">${title}</div>
+      <div class="org-row">${line1Fn(item)}</div>
+      <div class="org-row">${line2Fn(item)}</div>
+    </div>`;
+  }).join('');
+}
+
+function applyImportedData(nd, okMsg, closeBackupFlag){
+  data = nd;
+  syncLifetimeAward(false);
+  saveLocal();
+
+  currentFilterStation = currentFilterYear = currentFilterType = '';
+  currentEditAwardId = null;
+
+  render();
+
+  if(document.getElementById('filterStation')) refreshRecordFilters();
+  if(document.getElementById('recordListWrap')) renderRecordList();
+
+  const expTa = document.getElementById('backupExportText');
+  const impTa = document.getElementById('backupImportText');
+  if(expTa) expTa.value = JSON.stringify(data, null, 2);
+  if(impTa) impTa.value = '';
+  if(document.getElementById('backupTabExport')) switchBackupTab('export');
+
+  renderBackupList();
+  showToast(okMsg, 'success');
+  if(closeBackupFlag) closeModal('backupModal');
+}
+
+/* ========== 基本信息 ========== */
+function openProfileModal(){
+  document.getElementById('inputNick').value = data.info.nick || '';
+  document.getElementById('inputBlood').value = data.info.blood || '';
+  openModal('profileModal');
+}
+function saveProfile(){
+  data.info.nick = document.getElementById('inputNick').value.trim();
+  data.info.blood = document.getElementById('inputBlood').value;
+  saveLocal();
+  closeModal('profileModal');
+  render();
+}
+
+function openHelpModal(){ openModal('helpModal'); }
+
+function getStationOptions(){
+  return Array.from(new Set(data.records.map(r => String(r.place || '').trim()).filter(Boolean)));
+}
+
+function getHonorLevelInfo(awardTimes, goldCnt, lifetimeCnt, oldPlateBonusTimes, oldPlateBonusEqMl){
+  const g = CONFIG.award.gold.threshold;
+  let label, tip;
+
+  if(awardTimes >= g){
+    label = '可申报金奖';
+    tip = `✅ 当前评奖可用 ${fmtNum(awardTimes)} 次，满足金奖申报条件；登记金奖后扣除 ${CONFIG.award.gold.deduct} 次，剩余 ${fmtNum(awardTimes - CONFIG.award.gold.deduct)} 次继续累积。累计金奖已登记 ${goldCnt} 次。`;
+  } else if(awardTimes >= CONFIG.award.silver.threshold){
+    label = '可申报银奖';
+    tip = `✅ 当前评奖可用 ${fmtNum(awardTimes)} 次，满足银奖申报条件，距离金奖还差 ${fmtNum(g - awardTimes)} 次。累计金奖已登记 ${goldCnt} 次。`;
+  } else if(awardTimes >= CONFIG.award.copper.threshold){
+    label = '可申报铜奖';
+    tip = `✅ 当前评奖可用 ${fmtNum(awardTimes)} 次，满足铜奖申报条件，距离银奖还差 ${fmtNum(CONFIG.award.silver.threshold - awardTimes)} 次。累计金奖已登记 ${goldCnt} 次。`;
+  } else {
+    label = '铜奖进度';
+    tip = `继续累积，冲击无偿献血奉献奖·铜奖（还差 ${fmtNum(CONFIG.award.copper.threshold - awardTimes)} 次）。累计金奖已登记 ${goldCnt} 次。`;
+  }
+
+  if(oldPlateBonusTimes > 0 || oldPlateBonusEqMl > 0){
+    tip += `\nℹ️ 已按历史规则计入 2010 年前血小板额外 ${fmtNum(oldPlateBonusTimes)} 次、额外等效 ${fmtNum(oldPlateBonusEqMl)} ml。`;
+  }
+
+  if(goldCnt >= CONFIG.lifetimeGoldCount){
+    tip += `\n🎉 已累计 ${goldCnt} 次金奖，终身荣誉奖已自动生成（仅生成一次）。`;
+  }
+
+  tip += `\n进度条刻度：铜 ${CONFIG.award.copper.threshold} / 银 ${CONFIG.award.silver.threshold} / 金 ${CONFIG.award.gold.threshold}`;
+
+  return { label, tip };
+}
+
+function computeNextDonateInfo(lastRec){
+  if(!lastRec) return { html: '暂无献血记录，录入记录后查看间隔' };
+  const lastDt = parseDate(lastRec.date);
+  if(!lastDt) return { html: '最近一条记录日期无效' };
+
+  const nowDt = new Date();
+  nowDt.setHours(0, 0, 0, 0);
+  const oneYearAgo = new Date(nowDt);
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+  const y12 = getLast12MonthPlateSummary(data.records, oneYearAgo, null);
+  const countFull = y12.count >= CONFIG.plateYearLimit;
+  const mlFull = y12.ml >= CONFIG.plateYearMlLimit;
+
+  let nextPlateDt, nextFullDt;
+  if(lastRec.type === 'full'){
+    nextPlateDt = new Date(lastDt.getTime() + CONFIG.intervals.plateAfterFull * MS_DAY);
+    nextFullDt = new Date(lastDt.getTime() + CONFIG.intervals.fullAfterFull * MS_DAY);
+  } else {
+    nextPlateDt = new Date(lastDt.getTime() + CONFIG.intervals.plateAfterPlate * MS_DAY);
+    nextFullDt = new Date(lastDt.getTime() + CONFIG.intervals.fullAfterPlate * MS_DAY);
+  }
+
+  const diffPlate = Math.ceil((nextPlateDt - nowDt) / MS_DAY);
+  const diffFull = Math.ceil((nextFullDt - nowDt) / MS_DAY);
+  const lines = [`最近一次：${lastRec.date}（${lastRec.type === 'full' ? '全血' : '血小板'}）`];
+  const plateStatText = `近12个月血小板 ${y12.count} 次 / 约 ${fmtNum(y12.ml)} ml（上限 ${CONFIG.plateYearLimit}次 / ${CONFIG.plateYearMlLimit}ml）`;
+
+  if(diffPlate <= 0){
+    if(countFull || mlFull){
+      lines.push(`▪ 可献血小板：<span class="wait-text">14天间隔已到，但年度上限已满</span>｜${plateStatText}`);
+    } else {
+      lines.push(`▪ 可献血小板：<span class="ok-text">✅ 已满足14天间隔</span>｜${plateStatText}`);
+    }
+  } else {
+    lines.push(`▪ 可献血小板：<span class="wait-text">还剩 ${diffPlate} 天</span>，最早 ${fmtDate(nextPlateDt)}｜${plateStatText}`);
+  }
+
+  if(countFull || mlFull){
+    const reasons = [];
+    if(countFull) reasons.push(`次数已达 ${CONFIG.plateYearLimit} 次上限`);
+    if(mlFull) reasons.push(`估算采集总量已达 ${CONFIG.plateYearMlLimit} ml 上限`);
+    lines.push(`&nbsp;&nbsp;<span class="wait-text">⚠ 血小板年度${reasons.join('且')}</span>`);
+    const sortedDates = y12.list
+      .map(r => ({ r, d: parseDate(r.date) }))
+      .filter(x => x.d)
+      .sort((a, b) => a.d - b.d);
+    if(sortedDates.length){
+      const releaseDt = new Date(sortedDates[0].d.getTime());
+      releaseDt.setFullYear(releaseDt.getFullYear() + 1);
+      lines.push(`&nbsp;&nbsp;最早约 ${fmtDate(releaseDt)} 起血小板额度逐步释放`);
+    }
+  }
+
+  if(diffFull <= 0){
+    lines.push(`▪ 可献全血：<span class="ok-text">✅ 已满足间隔</span>（全血间隔180天，不参与血小板年度上限）`);
+  } else {
+    lines.push(`▪ 可献全血：<span class="wait-text">还剩 ${diffFull} 天</span>，最早 ${fmtDate(nextFullDt)}`);
+  }
+
+  lines.push(`<div style="color:#8a6520;font-size:11px;margin-top:4px;">⚠ 血小板采集总量按每治疗量约${CONFIG.plateMlPerUnit}ml估算，仅供参考；实际以血站体检为准。</div>`);
+  return { html: lines.join('<br>') };
+}
+
+function render(){
+  const s = computeStats();
+  const lv = getHonorLevelInfo(
+    s.awardTimes, s.goldCnt, s.lifetimeCnt,
+    s.oldPlateBonusTimes, s.oldPlateBonusEqMl
+  );
+  const goldT = CONFIG.award.gold.threshold;
+
+  document.getElementById('honorName').innerText = data.info.nick || '爱心献血者';
+  document.getElementById('honorSub').innerText = s.firstDateStr
+    ? `最早献血：${s.firstDateStr} ｜ 献血时长：${computeDonateDuration(s.firstDateStr)}`
+    : '暂无献血记录';
+  document.getElementById('bloodType').innerText = data.info.blood || '未填写';
+  document.getElementById('totalBlood').innerText = fmtNum(s.totalBlood);
+  document.getElementById('totalPlate').innerText = fmtNum(s.totalPlate);
+  document.getElementById('totalEqMl').innerText = fmtNum(s.totalEqMl);
+
+  document.getElementById('progressLabel').innerText = lv.label;
+  document.getElementById('progressText').innerText = `可用 ${fmtNum(s.awardTimes)} / ${goldT}`;
+  document.getElementById('progressFill').style.width = Math.min(100, s.awardTimes / goldT * 100) + '%';
+  document.getElementById('progressTip').innerText = lv.tip;
+  document.getElementById('tickCopper').style.left = CONFIG.award.copper.threshold / goldT * 100 + '%';
+  document.getElementById('tickSilver').style.left = CONFIG.award.silver.threshold / goldT * 100 + '%';
+
+  document.getElementById('nextDonateHtml').innerHTML = computeNextDonateInfo(s.lastRec).html;
+
+  const orgEntries = Object.entries(s.orgStat).sort((a, b) => b[1].count - a[1].count);
+  renderStatCards(
+    'orgList',
+    orgEntries,
+    ([name]) => name,
+    ([, o]) => `献血人次：${o.count} 次｜全血：${fmtNum(o.blood)} ml｜血小板：${fmtNum(o.plate)} 治疗量`,
+    ([, o]) => `本地等效血量：${fmtNum(o.eqMl)} ml｜本血站评奖次数：${fmtNum(o.localTimes)} 次（用于核对三免卡）`,
+    '暂无献血机构记录'
+  );
+
+  const yearEntries = Object.keys(s.yearStat).sort((a, b) => b - a).map(y => [y, s.yearStat[y]]);
+  renderStatCards(
+    'yearList',
+    yearEntries,
+    ([y]) => `${y} 年`,
+    ([, v]) => `献血 ${v.count} 次｜全血 ${fmtNum(v.blood)} ml｜血小板 ${fmtNum(v.plate)} 治疗量`,
+    ([, v]) => `折算 ${fmtNum(v.times)} 次｜等效 ${fmtNum(v.eqMl)} ml`,
+    '暂无年度数据'
+  );
+}
+
+/* ========== 记录中心 ========== */
+let currentFilterStation = '';
+let currentFilterYear = '';
+let currentFilterType = '';
+
+function showRecView(view){
+  const tabs = document.getElementById('recTabs');
+  tabs.style.display = view === 'form' ? 'none' : 'flex';
+
+  document.getElementById('recListView').style.display = view === 'list' ? 'block' : 'none';
+  document.getElementById('recFormView').style.display = view === 'form' ? 'block' : 'none';
+  document.getElementById('recOrgView').style.display = view === 'org' ? 'block' : 'none';
+  document.getElementById('recYearView').style.display = view === 'year' ? 'block' : 'none';
+  document.getElementById('recReportView').style.display = view === 'report' ? 'block' : 'none';
+
+  const commonClose = document.getElementById('recCommonClose');
+  if(commonClose) commonClose.style.display = view === 'form' ? 'none' : 'flex';
+
+  const map = { list: 'recTabList', org: 'recTabOrg', year: 'recTabYear', report: 'recTabReport' };
+  ['recTabList', 'recTabOrg', 'recTabYear', 'recTabReport'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.classList.toggle('active', id === map[view]);
+  });
+}
+
+function switchRecTab(tab){
+  showRecView(tab);
+  if(tab === 'list') renderRecordList();
+  if(tab === 'report') generateReport();
+}
+
+function refreshStationFilter(){
+  const sel = document.getElementById('filterStation');
+  const stations = getStationOptions();
+  sel.innerHTML = `<option value="">全部血站</option>` + stations.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  if(currentFilterStation && !stations.includes(currentFilterStation)) currentFilterStation = '';
+  sel.value = currentFilterStation;
+}
+
+function refreshYearFilter(){
+  const sel = document.getElementById('filterYear');
+  const years = Object.keys(computeStats().yearStat).sort((a, b) => b - a);
+  sel.innerHTML = `<option value="">全部年份</option>` + years.map(y => `<option value="${y}">${y}年</option>`).join('');
+  if(currentFilterYear && !years.includes(currentFilterYear)) currentFilterYear = '';
+  sel.value = currentFilterYear;
+}
+
+function openRecordModal(){
+  openModal('recordModal');
+  showRecView('list');
+  refreshRecordFilters();
+  document.getElementById('filterStation').onchange = function(){ currentFilterStation = this.value; renderRecordList(); };
+  document.getElementById('filterYear').onchange = function(){ currentFilterYear = this.value; renderRecordList(); };
+  document.getElementById('filterType').onchange = function(){ currentFilterType = this.value; renderRecordList(); };
+  document.getElementById('filterType').value = currentFilterType;
+  renderRecordList();
+}
+
+function renderRecordList(){
+  const wrap = document.getElementById('recordListWrap');
+  const summaryDom = document.getElementById('recordSummary');
+
+  let rec = [...data.records].sort((a, b) => parseDate(b.date) - parseDate(a.date));
+  if(currentFilterStation) rec = rec.filter(r => String(r.place).trim() === currentFilterStation);
+  if(currentFilterYear) rec = rec.filter(r => r.date.startsWith(currentFilterYear));
+  if(currentFilterType) rec = rec.filter(r => r.type === currentFilterType);
+
+  const cutoff = parseDate(CONFIG.plateHistoryCutoff);
+  let b = 0, p = 0, eq = 0, times = 0;
+  rec.forEach(r => {
+    if(r.type === 'full'){
+      const ml = Number(r.val) || 0;
+      b = round2(b + ml);
+      eq = round2(eq + ml);
+      times = round2(times + ml / CONFIG.fullMlPerTime);
+    } else {
+      const pt = Number(r.val) || 0;
+      const dt = parseDate(r.date);
+      const isOld = dt && cutoff && dt < cutoff;
+      p = round2(p + pt);
+      eq = round2(eq + pt * (isOld ? CONFIG.plateOldEqMl : CONFIG.plateEqMl));
+      times = round2(times + pt * (isOld ? CONFIG.plateOldTimesPerUnit : 1));
+    }
+  });
+
+  summaryDom.innerText = rec.length
+    ? `共 ${rec.length} 条｜全血 ${fmtNum(b)} ml｜血小板 ${fmtNum(p)} 治疗量｜等效 ${fmtNum(eq)} ml｜折算 ${fmtNum(times)} 次`
+    : '';
+
+  if(!rec.length){
+    wrap.innerHTML = `<div class="empty">${(currentFilterStation || currentFilterYear || currentFilterType) ? '当前筛选条件下无记录' : '暂无记录，请点上方新增献血记录'}</div>`;
+    return;
+  }
+
+  wrap.innerHTML = rec.map(item => {
+    const isFull = item.type === 'full';
+    return `
+      <div class="record-item">
+        <div>
+          <div class="record-date">${item.date} <span class="tag ${isFull ? 'tag-full' : 'tag-plate'}">${isFull ? '全血' : '血小板'}</span></div>
+          <div class="record-meta">${escapeHtml(item.place || '未填地点')}｜${fmtNum(item.val)}${isFull ? ' ml' : ' 治疗量'}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">编辑</button>
+          <button class="btn-danger btn-sm" data-action="del" data-id="${escapeHtml(item.id)}">删除</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function fillPlaceSelect(selectedPlace){
+  const placeSel = document.getElementById('recPlaceSelect');
+  const stations = getStationOptions();
+  placeSel.innerHTML = `<option value="">--手动输入新血站--</option>` + stations.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  if(selectedPlace && stations.includes(selectedPlace)){
+    placeSel.value = selectedPlace;
+    document.getElementById('recPlaceInput').value = '';
+  } else {
+    placeSel.value = '';
+    document.getElementById('recPlaceInput').value = selectedPlace || '';
+  }
+  placeSel.onchange = function(){
+    if(this.value) document.getElementById('recPlaceInput').value = '';
+    updateRecWarn();
+  };
+}
+
+function openAddRec(){
+  document.getElementById('addRecTitle').innerText = '新增献血记录';
+  document.getElementById('editRecId').value = '';
+  document.getElementById('recDate').value = '';
+  document.getElementById('recType').value = 'full';
+  document.getElementById('recVal').value = '';
+  document.getElementById('recWarn').innerText = '';
+  fillPlaceSelect('');
+  showRecView('form');
+  updateRecWarn();
+}
+
+function editRecItem(id){
+  const r = data.records.find(x => x.id === id);
+  if(!r){ showToast('记录不存在，可能已被删除', 'warn'); return; }
+  document.getElementById('addRecTitle').innerText = '编辑献血记录';
+  document.getElementById('editRecId').value = id;
+  document.getElementById('recDate').value = r.date;
+  document.getElementById('recType').value = r.type;
+  document.getElementById('recVal').value = r.val;
+  document.getElementById('recWarn').innerText = '';
+  fillPlaceSelect(String(r.place || '').trim());
+  showRecView('form');
+  updateRecWarn();
+}
+
+function cancelRecForm(){
+  showRecView('list');
+  renderRecordList();
+}
+
+function getRecWarnings(editId, dateStr, place, type, val){
+  const warns = [];
+  const targetDt = parseDate(dateStr);
+  if(!targetDt) return warns;
+
+  const todayDt = new Date();
+  todayDt.setHours(0, 0, 0, 0);
+  if(targetDt > todayDt){
+    warns.push('录入日期晚于今天（未来日期），请确认是否选择有误。');
+  }
+
+  if(type === 'full' && val > 0 && val < CONFIG.fullMlPerTime){
+    warns.push(`全血 ${fmtNum(val)} ml 不足 ${CONFIG.fullMlPerTime} ml，将按比例折算为 ${fmtNum(val / CONFIG.fullMlPerTime)} 次，请确认数值是否正确。`);
+  }
+
+  if(type === 'plate' && val > 2){
+    warns.push(`单次血小板治疗量通常为 1～2 个治疗量（部分血站有 1.2、1.5），当前为 ${fmtNum(val)}，请确认。`);
+  }
+
+  if(data.records.some(r => r.id !== editId && r.date === dateStr && String(r.place).trim() === place)){
+    warns.push('该日期 + 该血站已存在记录，疑似重复录入。');
+  }
+
+  const sameDayOther = data.records.filter(r => r.id !== editId && r.date === dateStr && String(r.place).trim() !== place);
+  if(sameDayOther.length){
+    warns.push(`该日期在其他血站已有 ${sameDayOther.length} 条记录，请确认是否重复。`);
+  }
+
+  const prevAll = data.records
+    .filter(r => {
+      if(r.id === editId) return false;
+      const d = parseDate(r.date);
+      return d && d < targetDt;
+    })
+    .sort((a, b) => parseDate(b.date) - parseDate(a.date));
+
+  if(prevAll.length){
+    const last = prevAll[0];
+    const lastDt = parseDate(last.date);
+    const gap = diffDays(targetDt, lastDt);
+    const lastTypeText = last.type === 'full' ? '全血' : '血小板';
+    if(type === 'full'){
+      const need = last.type === 'full' ? CONFIG.intervals.fullAfterFull : CONFIG.intervals.fullAfterPlate;
+      if(gap < need){
+        warns.push(`距离最近一次献血（${last.date} ${lastTypeText}，${last.place}）仅 ${gap} 天，法规要求间隔≥${need}天。`);
+      }
+    } else {
+      const need = last.type === 'plate' ? CONFIG.intervals.plateAfterPlate : CONFIG.intervals.plateAfterFull;
+      if(gap < need){
+        warns.push(`距离最近一次献血（${last.date} ${lastTypeText}，${last.place}）仅 ${gap} 天，法规要求间隔≥${need}天。`);
+      }
+    }
+  }
+
+  if(type === 'plate'){
+    const oneYearAgo = new Date(targetDt);
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const existing = data.records.filter(r => {
+      if(r.id === editId || r.type !== 'plate') return false;
+      const d = parseDate(r.date);
+      return d && d >= oneYearAgo && d <= targetDt;
+    });
+
+    const nextCount = existing.length + 1;
+    if(nextCount > CONFIG.plateYearLimit){
+      warns.push(`近 12 个月血小板捐献将达到 ${nextCount} 次，超过每年 ${CONFIG.plateYearLimit} 次的上限。`);
+    }
+
+    const existingUnits = existing.reduce((s, r) => s + (Number(r.val) || 0), 0);
+    const nextUnits = round2(existingUnits + (val > 0 ? val : 0));
+    const nextMl = round2(nextUnits * CONFIG.plateMlPerUnit);
+    if(nextMl > CONFIG.plateYearMlLimit){
+      warns.push(`近 12 个月血小板估算采集总量将达到约 ${fmtNum(nextMl)} ml，超过每年 ${CONFIG.plateYearMlLimit} ml（10L）的上限。`);
+    }
+  }
+
+  return warns;
+}
+
+function updateRecWarn(){
+  const eid = document.getElementById('editRecId').value.trim();
+  const date = document.getElementById('recDate').value;
+  const type = document.getElementById('recType').value;
+  const val = Number(document.getElementById('recVal').value) || 0;
+  const place = (document.getElementById('recPlaceSelect').value || document.getElementById('recPlaceInput').value).trim();
+  const box = document.getElementById('recWarn');
+  box.innerText = (!date || !place) ? '' : getRecWarnings(eid, date, place, type, val).join('\n');
+}
+
+async function saveRecItem(){
+  const eid = document.getElementById('editRecId').value.trim();
+  const date = document.getElementById('recDate').value;
+  const type = document.getElementById('recType').value;
+  const val = round2(Number(document.getElementById('recVal').value));
+  const place = (document.getElementById('recPlaceSelect').value || document.getElementById('recPlaceInput').value).trim();
+
+  if(!date) return showToast('请选择日期', 'warn');
+  if(!isFinite(val) || val <= 0) return showToast('请输入大于 0 的数值', 'warn');
+  if(!place) return showToast('请选择或输入血站名称', 'warn');
+
+  const warns = getRecWarnings(eid, date, place, type, val);
+  document.getElementById('recWarn').innerText = warns.join('\n');
+  if(warns.length){
+    const ok = await askConfirm({
+      title: '检测到以下提醒',
+      message: warns.join('\n') + '\n\n仍要保存吗？',
+      okText: '仍要保存'
+    });
+    if(!ok) return;
+  }
+
+  if(eid){
+    const idx = data.records.findIndex(x => x.id === eid);
+    if(idx >= 0) data.records[idx] = { id: eid, date, type, val, place };
+    else data.records.push({ id: eid, date, type, val, place });
+  } else {
+    data.records.push({ id: genId(), date, type, val, place });
+  }
+
+  saveLocal();
+  showRecView('list');
+  refreshRecordFilters();
+  renderRecordList();
+  render();
+  showToast('记录已保存', 'success');
+}
+
+async function delRecItem(id){
+  const r = data.records.find(x => x.id === id);
+  if(!r) return;
+  const ok = await askConfirm({
+    title: '删除献血记录',
+    message: `确定删除这条记录？\n\n${r.date}｜${r.place}\n${r.type === 'full' ? '全血' : '血小板'} ${fmtNum(r.val)} ${r.type === 'full' ? 'ml' : '治疗量'}`,
+    okText: '删除',
+    danger: true
+  });
+  if(!ok) return;
+
+  data.records = data.records.filter(x => x.id !== id);
+  saveLocal();
+  refreshRecordFilters();
+  renderRecordList();
+  render();
+  showToast('记录已删除', 'success');
+}
+
+/* ========== 文本报表 ========== */
+function generateReport(){
+  const s = computeStats();
+  const rec = [...data.records].sort((a, b) => parseDate(b.date) - parseDate(a.date));
+  const awSorted = getSortedAwardsWithIndex().map(x => x.it);
+
+  let txt = '===== 个人献血与荣誉汇总报表 =====\n';
+  txt += `昵称：${data.info.nick || '未填写'}\n`;
+  txt += `血型：${data.info.blood || '未填写'}\n`;
+  txt += `最早献血：${s.firstDateStr || '暂无'}\n`;
+  txt += `献血时长：${s.firstDateStr ? computeDonateDuration(s.firstDateStr) : '暂无'}\n`;
+  txt += `全血总量：${fmtNum(s.totalBlood)} ml\n`;
+  txt += `血小板总治疗量：${fmtNum(s.totalPlate)}\n`;
+  txt += `总等效血量：${fmtNum(s.totalEqMl)} ml\n`;
+  txt += `总记录条数：${rec.length}\n`;
+  txt += `评奖可用次数：${fmtNum(s.awardTimes)} 次（已扣除金奖 ${s.goldCnt} 次 × ${CONFIG.award.gold.deduct}）\n`;
+  if(s.oldPlateBonusTimes > 0 || s.oldPlateBonusEqMl > 0){
+    txt += `历史血小板折算：2010年前血小板按每治疗量4次、800ml等效计算，额外计 ${fmtNum(s.oldPlateBonusTimes)} 次 / 额外等效 ${fmtNum(s.oldPlateBonusEqMl)} ml（已包含在评奖次数和总等效血量中）\n`;
+  }
+  txt += '\n';
+
+  txt += '----- 各血站统计 -----\n';
+  Object.entries(s.orgStat).sort((a, b) => b[1].count - a[1].count).forEach(([k, v]) => {
+    txt += `【${k}】人次 ${v.count}｜全血 ${fmtNum(v.blood)} ml｜血小板 ${fmtNum(v.plate)} 治疗量｜等效 ${fmtNum(v.eqMl)} ml｜折算 ${fmtNum(v.localTimes)} 次\n`;
+  });
+
+  txt += '\n----- 年度统计 -----\n';
+  Object.entries(s.yearStat).sort((a, b) => b[0] - a[0]).forEach(([y, v]) => {
+    txt += `${y} 年：全血 ${fmtNum(v.blood)} ml｜血小板 ${fmtNum(v.plate)} 治疗量｜折算 ${fmtNum(v.times)} 次｜等效 ${fmtNum(v.eqMl)} ml\n`;
+  });
+
+  txt += '\n----- 全部献血记录 -----\n';
+  rec.forEach(r => {
+    txt += `${r.date}｜${r.place}｜${r.type === 'full' ? `全血 ${fmtNum(r.val)} ml` : `血小板 ${fmtNum(r.val)} 治疗量`}\n`;
+  });
+
+  txt += '\n----- 历史表彰记录 -----\n';
+  if(!awSorted.length) txt += '暂无\n';
+  awSorted.forEach(a => {
+    txt += `${a.batch}：${AWARD_NAME[a.level] || a.level} 申报地：${a.applyStation || '未填写'}${a.level === 'lifetime' ? '（自动生成）' : ''}\n`;
+  });
+
+  txt += '\n折算口径：全血按实际毫升折算，每200ml计1次（如300ml=1.5次、400ml=2次）；血小板2010-01-01前每治疗量计4次、等效800ml，之后每治疗量计1次、等效200ml，均按实际治疗量比例折算。\n';
+  txt += '终身荣誉奖：按批次年份排序，累计第3次金奖时自动生成1条，并排在第3次金奖下一条；第4次及以后金奖不重复生成。\n';
+  txt += `血小板年度上限：近12个月单采血小板最多 ${CONFIG.plateYearLimit} 次，估算采集总量不超过 ${CONFIG.plateYearMlLimit} ml（按每治疗量约 ${CONFIG.plateMlPerUnit} ml估算）；全血受180天间隔限制，不参与此上限。\n`;
+  txt += '⚠ 本报表为个人工具生成的文本汇总，仅供血站核对参考，不能用于系统恢复；系统恢复请用 JSON 备份。';
+  document.getElementById('reportText').value = txt;
+}
+
+function copyReport(){
+  const el = document.getElementById('reportText');
+  copyText(el.value, el, '文本报表已复制到剪贴板');
+}
+
+/* ========== 历史荣誉 ========== */
+let currentEditAwardId = null;
+
+function getSortedAwardsWithIndex(){
+  return (data.awardHistory || [])
+    .map((it, idx) => ({ it, idx }))
+    .sort((a, b) => {
+      const ya = getBatchStartYear(a.it.batch);
+      const yb = getBatchStartYear(b.it.batch);
+      if(yb !== ya) return yb - ya;
+      return a.idx - b.idx;
+    });
+}
+
+function refreshApplyStationSelect(keepValue){
+  const applySel = document.getElementById('awardApplyStation');
+  const stations = getStationOptions();
+  applySel.innerHTML = `<option value="">请选择本次申报血站（备忘）</option>` + stations.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  applySel.value = keepValue && stations.includes(keepValue) ? keepValue : '';
+}
+
+function refreshAwardSelect(){
+  const editSel = document.getElementById('editAwardSel');
+  const editable = getSortedAwardsWithIndex().filter(({ it }) => it.level !== 'lifetime');
+  editSel.innerHTML = `<option value="">--请选择--</option>` + editable.map(({ it }) =>
+    `<option value="${escapeHtml(it.id)}">${escapeHtml(it.batch || '未填批次')}｜${AWARD_NAME[it.level] || it.level}${it.applyStation ? '｜' + escapeHtml(it.applyStation) : ''}</option>`
+  ).join('');
+}
+
+function clearAwardForm(){
+  document.getElementById('awardBatch').value = '';
+  document.getElementById('awardLevel').value = 'copper';
+  document.getElementById('awardApplyStation').value = '';
+}
+
+function findAwardConflicts(opMode, editIdx, batch, level){
+  const conflicts = [];
+  const b = String(batch || '').trim();
+  const arr = data.awardHistory || [];
+  arr.forEach((it, idx) => {
+    if(it.level === 'lifetime') return;
+    if(opMode === 'edit' && idx === editIdx) return;
+    if(String(it.batch || '').trim() === b){
+      const lvName = AWARD_NAME[it.level] || it.level;
+      const st = it.applyStation ? `，申报地：${it.applyStation}` : '';
+      if(it.level === level){
+        conflicts.push(`批次「${b}」已登记同等级奖项（${lvName}${st}）`);
+      } else {
+        conflicts.push(`批次「${b}」已登记其他奖项（${lvName}${st}）`);
+      }
+    }
+  });
+  return Array.from(new Set(conflicts));
+}
+
+function openAwardModal(){
+  openModal('awardModal');
+  const opSel = document.getElementById('awardOpMode');
+  const editSelWrap = document.getElementById('editAwardSelectWrap');
+  const editSel = document.getElementById('editAwardSel');
+  const delBtn = document.getElementById('awardDelBtn');
+
+  opSel.value = 'add';
+  currentEditAwardId = null;
+  editSelWrap.style.display = 'none';
+  delBtn.style.display = 'none';
+  clearAwardForm();
+  refreshApplyStationSelect();
+  refreshAwardSelect();
+  renderAwardList();
+
+  opSel.onchange = function(){
+    currentEditAwardId = null;
+    delBtn.style.display = 'none';
+    clearAwardForm();
+    editSelWrap.style.display = this.value === 'edit' ? 'block' : 'none';
+    if(this.value === 'edit') editSel.value = '';
+  };
+
+  editSel.onchange = function(){
+    const id = this.value;
+    if(!id){
+      currentEditAwardId = null;
+      clearAwardForm();
+      delBtn.style.display = 'none';
+      return;
+    }
+    const item = data.awardHistory.find(x => x.id === id);
+    if(!item || item.level === 'lifetime'){
+      currentEditAwardId = null;
+      delBtn.style.display = 'none';
+      return;
+    }
+    currentEditAwardId = id;
+    document.getElementById('awardBatch').value = item.batch || '';
+    document.getElementById('awardLevel').value = item.level || 'copper';
+    refreshApplyStationSelect(item.applyStation || '');
+    delBtn.style.display = 'block';
+  };
+}
+
+async function addOrSaveAward(){
+  const opMode = document.getElementById('awardOpMode').value;
+  const batch = document.getElementById('awardBatch').value.trim();
+  const level = document.getElementById('awardLevel').value;
+  const applyStation = document.getElementById('awardApplyStation').value;
+
+  if(!batch) return showToast('请填写表彰批次', 'warn');
+  if(level === 'lifetime') return showToast('终身荣誉奖由系统在第3次金奖时自动生成，无需手动登记', 'warn');
+
+  if(opMode === 'edit' && !currentEditAwardId){
+    return showToast('请先在下拉框选择要编辑的历史荣誉记录', 'warn');
+  }
+
+  const editIdx = opMode === 'edit' ? data.awardHistory.findIndex(x => x.id === currentEditAwardId) : null;
+  if(opMode === 'edit' && editIdx < 0){
+    showToast('该记录已不存在，请重新选择', 'warn');
+    currentEditAwardId = null;
+    refreshAwardSelect();
+    clearAwardForm();
+    document.getElementById('awardDelBtn').style.display = 'none';
+    return;
+  }
+
+  const conflicts = findAwardConflicts(opMode, editIdx, batch, level);
+  if(conflicts.length){
+    const ok = await askConfirm({
+      title: '检测到可能的重复/冲突',
+      message: conflicts.join('\n') + '\n\n仍要保存吗？',
+      okText: '仍要保存'
+    });
+    if(!ok) return;
+  }
+
+  if(opMode === 'add'){
+    data.awardHistory.push({ id: genId(), batch, level, applyStation });
+    syncLifetimeAward(false);
+    saveLocal();
+    clearAwardForm();
+    refreshAwardSelect();
+  } else {
+    data.awardHistory[editIdx] = { id: currentEditAwardId, batch, level, applyStation };
+    syncLifetimeAward(false);
+    saveLocal();
+    refreshAwardSelect();
+    currentEditAwardId = null;
+    clearAwardForm();
+    document.getElementById('editAwardSel').value = '';
+    document.getElementById('awardDelBtn').style.display = 'none';
+  }
+
+  renderAwardList();
+  render();
+  showToast('荣誉记录已保存', 'success');
+}
+
+async function deleteSelectedAward(){
+  if(!currentEditAwardId) return showToast('请先选择要删除的记录', 'warn');
+  const idx = data.awardHistory.findIndex(x => x.id === currentEditAwardId);
+  const item = idx >= 0 ? data.awardHistory[idx] : null;
+  if(!item || item.level === 'lifetime') return showToast('终身荣誉奖由金奖自动同步生成，请通过调整金奖记录处理', 'warn');
+
+  const ok = await askConfirm({
+    title: '删除荣誉记录',
+    message: '确定删除该条荣誉记录？',
+    okText: '删除',
+    danger: true
+  });
+  if(!ok) return;
+
+  data.awardHistory.splice(idx, 1);
+  currentEditAwardId = null;
+  syncLifetimeAward(false);
+  saveLocal();
+  clearAwardForm();
+  refreshAwardSelect();
+  document.getElementById('editAwardSel').value = '';
+  document.getElementById('awardDelBtn').style.display = 'none';
+  renderAwardList();
+  render();
+  showToast('荣誉记录已删除', 'success');
+}
+
+function renderAwardList(){
+  const box = document.getElementById('awardListBox');
+  const arr = getSortedAwardsWithIndex();
+  box.innerHTML = arr.length
+    ? arr.map(({ it }) => {
+        const auto = it.level === 'lifetime' ? '（自动生成）' : '';
+        return `<div class="award-item">${escapeHtml(it.batch || '未填批次')}：${AWARD_NAME[it.level] || it.level}${auto}｜申报地：${it.applyStation ? escapeHtml(it.applyStation) : '未填写'}</div>`;
+      }).join('')
+    : `<div style="padding:8px 0;color:#888;font-size:13px;">暂无登记历史奖项</div>`;
+}
+
+/* ========== 备份 ========== */
+function switchBackupTab(tab){
+  const isExport = tab === 'export';
+  document.getElementById('backupExportView').style.display = isExport ? 'block' : 'none';
+  document.getElementById('backupImportView').style.display = isExport ? 'none' : 'block';
+  document.getElementById('backupTabExport').classList.toggle('active', isExport);
+  document.getElementById('backupTabImport').classList.toggle('active', !isExport);
+}
+
+function openBackupModal(){
+  document.getElementById('backupExportText').value = JSON.stringify(data, null, 2);
+  document.getElementById('backupImportText').value = '';
+  switchBackupTab('export');
+  renderBackupList();
+  openModal('backupModal');
+}
+
+function renderBackupList(){
+  const box = document.getElementById('backupList');
+  if(!storageAvailable){
+    box.innerHTML = `<div style="font-size:12px;color:#8a6520;">当前预览/隐私环境不支持本地历史备份，可用“复制 JSON 备份”手动保存。</div>`;
+    return;
+  }
+  let backups = [];
+  try { backups = JSON.parse(localStorage.getItem('bloodData_backups') || '[]'); } catch {}
+  if(!Array.isArray(backups) || !backups.length){
+    box.innerHTML = `<div style="font-size:12px;color:#888;">暂无历史备份</div>`;
+    return;
+  }
+  box.innerHTML = backups.map((b, i) => {
+    let summary = '数据损坏';
+    try {
+      const d = normalizeData(JSON.parse(b.raw));
+      summary = `${d.records.length} 条记录 · ${d.awardHistory.length} 条荣誉`;
+    } catch {}
+    const t = new Date(b.t);
+    const ts = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+    return `<div class="backup-item">
+      <span>${ts}｜${summary}</span>
+      <button class="btn-ghost btn-sm" onclick="restoreBackup(${i})">恢复</button>
+    </div>`;
+  }).join('');
+}
+
+async function restoreBackup(i){
+  if(!storageAvailable) return showToast('当前环境不支持历史备份恢复', 'warn');
+  let backups = [];
+  try { backups = JSON.parse(localStorage.getItem('bloodData_backups') || '[]'); } catch {}
+  const b = backups[i];
+  if(!b) return showToast('备份不存在', 'warn');
+
+  let nd;
+  try {
+    nd = normalizeData(JSON.parse(b.raw));
+  } catch (e) {
+    return showAlert({ title: '恢复失败', message: '该历史备份已损坏，无法恢复：' + e.message });
+  }
+
+  const st = computeStats(nd);
+  const t = new Date(b.t);
+  const ts = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+
+  const ok = await askConfirm({
+    title: '恢复历史备份',
+    message:
+      `即将恢复历史备份：\n- 备份时间：${ts}\n` +
+      `- 昵称：${nd.info.nick || '未填'}\n- 血型：${nd.info.blood || '未填'}\n` +
+      `- 献血记录：${nd.records.length} 条\n- 荣誉记录：${nd.awardHistory.length} 条\n` +
+      `- 全血总量：${fmtNum(st.totalBlood)} ml\n- 血小板：${fmtNum(st.totalPlate)} 治疗量\n\n确定覆盖当前数据？`,
+    okText: '覆盖恢复',
+    danger: true
+  });
+  if(!ok) return;
+
+  applyImportedData(nd, '已恢复该备份', false);
+}
+
+function doExport(){
+  const txt = JSON.stringify(data, null, 2);
+  const ta = document.getElementById('backupExportText');
+  ta.value = txt;
+  copyText(txt, ta, '已复制 JSON 备份');
+}
+
+async function doOverwrite(){
+  const ta = document.getElementById('backupImportText');
+  const txt = ta.value.trim();
+  if(!txt) return showToast('请先在“导入恢复”框里粘贴 JSON 备份', 'warn');
+
+  let parsed;
+  try {
+    parsed = JSON.parse(txt);
+    if(!parsed || !Array.isArray(parsed.records)) throw new Error('JSON 格式错误：缺少 records 数组');
+  } catch (err) {
+    if(/汇总报表|个人献血|历史表彰记录/.test(txt)){
+      return showAlert({
+        title: '无法导入',
+        message: '这看起来是“文本报表”，不是 JSON 备份。\n\n文本报表在「献血记录与统计 → 文本报表」查看；\nJSON 备份请从「数据备份 → 导出备份」复制。'
+      });
+    }
+    return showAlert({ title: '解析失败', message: '解析失败：' + err.message });
+  }
+
+  const nd = normalizeData(parsed);
+  const st = computeStats(nd);
+  const ok = await askConfirm({
+    title: '覆盖恢复',
+    message:
+      `即将导入：\n- 昵称：${nd.info.nick || '未填'}\n- 血型：${nd.info.blood || '未填'}\n` +
+      `- 献血记录：${nd.records.length} 条\n- 荣誉记录：${nd.awardHistory.length} 条\n` +
+      `- 全血总量：${fmtNum(st.totalBlood)} ml\n- 血小板：${fmtNum(st.totalPlate)} 治疗量\n\n覆盖当前数据，确定继续？`,
+    okText: '覆盖恢复',
+    danger: true
+  });
+  if(!ok) return;
+
+  applyImportedData(nd, '导入成功', true);
+}
+
+/* ========== 记录列表事件委托 ========== */
+document.getElementById('recordListWrap').addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  const id = btn.getAttribute('data-id');
+  const action = btn.getAttribute('data-action');
+  if(action === 'edit') editRecItem(id);
+  else if(action === 'del') delRecItem(id);
+});
+
+/* ========== 启动 ========== */
+syncLifetimeAward(false);
+render();
+</script>
+</body>
+</html>
