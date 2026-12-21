@@ -413,7 +413,7 @@ button:active{opacity:.9;transform:scale(.995)}
         <label>献血地点（选择已有或手动输入新血站）</label>
         <select id="recStation"><option value="">-- 手动输入新血站 --</option></select>
       </div>
-      <div class="form-row"><input type="text" id="recStationNew" placeholder="手动输入血站名称"></div>
+      <div class="form-row" id="stationNewRow" style="display:none"><input type="text" id="recStationNew" placeholder="手动输入血站名称" autocomplete="off"></div>
 <div class="warn-text" id="recWarn"></div>
       <div class="modal-actions">
         <button class="btn-primary" id="btnSaveRec">保存</button>
@@ -1584,11 +1584,19 @@ function fillStationSelect(selected){
   const target = String(selected || '').trim();
   if(target && stations.indexOf(target) !== -1){ $('recStation').value = target; $('recStationNew').value = ''; }
   else{ $('recStation').value = ''; $('recStationNew').value = target; }
+  syncStationRow();
+}
+/* 选了已有血站就不再显示手动输入框，避免两个地方都能填 */
+function syncStationRow(){
+  const picking = !!$('recStation').value;
+const row = $('stationNewRow');
+  if(row) row.style.display = picking ? 'none' : 'block';
+  if(picking) $('recStationNew').value = '';
 }
 const formStation = () => $('recStation').value || $('recStationNew').value.trim();
 
 function openRecForm(rec){
-$('formTitle').innerText = rec ? '编辑献血记录' : '新增献血记录';
+  $('formTitle').innerText = rec ? '编辑献血记录' : '新增献血记录';
   $('recDate').value = rec ? rec.date : fmtDate(todayStart());
   $('recType').value = rec ? rec.type : 'full';
   $('recVal').value = rec ? rec.val : '';
@@ -1606,11 +1614,10 @@ function recordWarnings(editId, dateStr, type, val, place){
   if(!(val > 0)) warns.push('⚠ 数值需大于 0');
   if(type === 'full' && val > 0 && val < CONFIG.fullMlPerTime) warns.push('⚠ 全血不足 ' + CONFIG.fullMlPerTime + 'ml，通常不计 1 次');
   if(type === 'plate' && val > 2) warns.push('⚠ 单次血小板超过 2 治疗量，请核对');
-
-  const others = state.records.filter(r => r.id !== editId);
+const others = state.records.filter(r => r.id !== editId);
   const sameDay = others.filter(r => r.date === dateStr && String(r.place || '').trim() === place);
   if(sameDay.length) warns.push('⚠ 同日同站已有记录，疑似重复录入');
-const otherStation = others.filter(r => r.date === dateStr && String(r.place || '').trim() !== place);
+  const otherStation = others.filter(r => r.date === dateStr && String(r.place || '').trim() !== place);
   if(otherStation.length) warns.push('ℹ️ 该日期在其他血站也有记录：' + otherStation.map(r => r.place).join('、'));
 
   const prev = others.filter(r => { const d = parseDate(r.date); return d && d < dt; })
@@ -1622,12 +1629,12 @@ const otherStation = others.filter(r => r.date === dateStr && String(r.place || 
     else if(prev.type === 'plate' && type === 'plate'){ need = CONFIG.intervals.plateAfterPlate; text = '血小板→血小板'; }
     else if(prev.type === 'full'){ need = CONFIG.intervals.plateAfterFull; text = '全血→血小板'; }
     else{ need = CONFIG.intervals.fullAfterPlate; text = '血小板→全血'; }
-    if(gap < need) warns.push('⚠ 距上次献血（' + prev.date + '）仅 ' + gap + ' 天，' + text + ' 参考间隔 ≥' + need + ' 天');
+if(gap < need) warns.push('⚠ 距上次献血（' + prev.date + '）仅 ' + gap + ' 天，' + text + ' 参考间隔 ≥' + need + ' 天');
   }
 
   if(type === 'plate'){
     const from = new Date(dt.getFullYear() - 1, dt.getMonth(), dt.getDate());
-const in12 = others.filter(r => {
+    const in12 = others.filter(r => {
       if(r.type !== 'plate') return false;
       const d = parseDate(r.date);
       return d && d > from && d <= dt;
@@ -1641,9 +1648,12 @@ const in12 = others.filter(r => {
   return warns;
 }
 function updateRecWarn(){
+  const raw = $('recVal').value;
   const warns = recordWarnings($('recDate').dataset.editId || '', $('recDate').value, $('recType').value,
-    Number($('recVal').value), formStation());
-  $('recWarn').innerText = warns.join('\n');
+    Number(raw), formStation());
+/* 数值还没填时不提示“需大于 0”，等用户开始输入再校验 */
+  const shown = raw === '' ? warns.filter(w => w.indexOf('数值需大于 0') === -1) : warns;
+  $('recWarn').innerText = shown.join('\n');
 }
 
 async function saveRecord(){
@@ -1651,7 +1661,7 @@ async function saveRecord(){
   const date = $('recDate').value;
   const type = $('recType').value;
   const val = round2(Number($('recVal').value));
-const place = formStation();
+  const place = formStation();
   if(!date) return showToast('请选择日期', 'warn');
   if(!(val > 0)) return showToast('请填写有效数值', 'warn');
   if(!place) return showToast('请选择或输入血站名称', 'warn');
@@ -1667,7 +1677,7 @@ const place = formStation();
     if(idx >= 0) state.records[idx] = { id: editId, date, type, val, place };
   }else{
     state.records.push({ id: genId(), date, type, val, place });
-  }
+}
   saveArchive();
   refreshFilters();
   renderHome();
@@ -1682,7 +1692,7 @@ async function deleteRecord(id){
   const ok = await confirmDialog({
     title: '删除记录',
     html: '确定删除 ' + esc(rec.date) + ' ' + (rec.type === 'full' ? '全血 ' : '血小板 ') +
-fmtNum(rec.val) + '（' + esc(rec.place || '未填写') + '）？',
+      fmtNum(rec.val) + '（' + esc(rec.place || '未填写') + '）？',
     okText: '删除', danger: true
   });
   if(!ok) return;
@@ -1705,7 +1715,7 @@ fmtNum(rec.val) + '（' + esc(rec.place || '未填写') + '）？',
 function openBatch(){
   UI.batch = { rows: [], total: 0, groups: 0, checks: [] };
   $('batchText').value = '';
-  $('batchList').innerHTML = '';
+$('batchList').innerHTML = '';
   $('batchSummary').style.display = 'none';
   $('batchActions').style.display = 'none';
   $('batchDup').checked = false;
@@ -1716,7 +1726,7 @@ function previewBatch(){
   if(!lines.length) return showToast('请先粘贴或选择内容', 'warn');
   const parsed = parseLines(lines);
   UI.batch = { rows: parsed.rows, total: lines.length, groups: parsed.groups, checks: parsed.checks };
-renderBatchPreview();
+  renderBatchPreview();
 }
 function renderBatchPreview(){
   const rows = UI.batch.rows;
@@ -1729,7 +1739,7 @@ function renderBatchPreview(){
   let html = '共 ' + UI.batch.total + ' 行' + (UI.batch.groups ? '（识别到 ' + UI.batch.groups + ' 个血站分组）' : '') +
     '：可导入 <b>' + okRows.length + '</b> 条（疑似重复 ' + dups.length + ' 条），无法识别 ' + bad.length + ' 行。';
   if(UI.batch.checks.length){
-    html += '<div style="margin-top:8px">' + UI.batch.checks.map(c =>
+html += '<div style="margin-top:8px">' + UI.batch.checks.map(c =>
       '<div style="color:' + (c.ok ? '#166534' : '#b91c1c') + '">' + (c.ok ? '✓ ' : '⚠ ') +
       esc(c.name) + '：截图标注 ' + c.expect + ' 次，识别到 ' + c.actual + ' 条' +
       (c.ok ? '' : '（对不上，请检查是否漏行）') + '</div>').join('') + '</div>';
@@ -1739,7 +1749,7 @@ function renderBatchPreview(){
   $('batchList').innerHTML = rows.map((r, i) => {
     if(!r.ok){
       return '<div class="batch-item">' + (i + 1) + '. <span style="color:#b91c1c">' + esc(r.raw) + '</span>' +
-'<span class="batch-badge batch-err">' + esc(r.reason || '无法识别') + '</span></div>';
+        '<span class="batch-badge batch-err">' + esc(r.reason || '无法识别') + '</span></div>';
     }
     let badges = r.dup ? '<span class="batch-badge batch-dup">疑似重复</span>' : '<span class="batch-badge batch-ok">可导入</span>';
     if(r.dateGuessed){
@@ -1749,7 +1759,7 @@ function renderBatchPreview(){
     }
     if(r.autoFrom){
       badges = '<span class="batch-fix-auto">已自动改为 ' + esc(r.date) + '</span>' +
-        '<span style="font-size:11px;color:var(--brand-text3)">原 ' + esc(r.autoFrom) + '</span>' +
+'<span style="font-size:11px;color:var(--brand-text3)">原 ' + esc(r.autoFrom) + '</span>' +
         '<button class="batch-fix" data-revert="' + i + '">还原</button>' + badges;
     }
     if(r.orderWarn){
@@ -1757,7 +1767,7 @@ function renderBatchPreview(){
         (r.suggestDate ? '<button class="batch-fix" data-fix="' + i + '">改为 ' + esc(r.suggestDate) + '</button>' : '');
     }
     return '<div class="batch-item">' + (i + 1) + '. ' + esc(r.date) + ' ' +
-(r.type === 'full' ? '全血 ' + fmtNum(r.val) + 'ml' : '血小板 ' + fmtNum(r.val) + ' 治疗量') +
+      (r.type === 'full' ? '全血 ' + fmtNum(r.val) + 'ml' : '血小板 ' + fmtNum(r.val) + ' 治疗量') +
       '｜' + esc(r.place) + badges + '</div>';
   }).join('');
 
@@ -1771,7 +1781,7 @@ function updateBatchBtn(){
 }
 function revertBatchRow(i){
   const r = UI.batch.rows[i];
-  if(!r || !r.autoFrom) return;
+if(!r || !r.autoFrom) return;
   r.date = r.autoFrom;
   r.autoFrom = '';
   r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
@@ -1786,7 +1796,7 @@ function fixBatchRow(i){
   r.orderWarn = false;
   r.dateGuessed = false;
   r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
-round2(x.val) === round2(r.val) && String(x.place || '').trim() === r.place);
+    round2(x.val) === round2(r.val) && String(x.place || '').trim() === r.place);
   renderBatchPreview();
   showToast('已改为 ' + r.date, 'success');
 }
@@ -1795,7 +1805,7 @@ function confirmBatch(){
   const rows = UI.batch.rows.filter(r => r.ok && (includeDup || !r.dup));
   if(!rows.length) return showToast('没有可导入的记录', 'warn');
   rows.forEach(r => state.records.push({ id: genId(), date: r.date, type: r.type, val: r.val, place: r.place }));
-  saveArchive();
+saveArchive();
   UI.batch = { rows: [], total: 0, groups: 0, checks: [] };
   $('batchText').value = '';
   refreshFilters();
@@ -1812,7 +1822,7 @@ function renderAwards(){
   UI.pending = pendingBatches();
 
   let tip = '当前评奖可用 ' + fmtNum(s.awardTimes) + ' 次（已登记金奖 ' + s.goldCnt + ' 次，每次扣 ' +
-CONFIG.award.gold.deduct + ' 次）。';
+    CONFIG.award.gold.deduct + ' 次）。';
   tip += UI.pending.length
     ? '\n有 ' + UI.pending.length + ' 个已截止批次达标但未登记，最早是 ' + UI.pending[0].batch +
       '（' + AWARD_NAME[UI.pending[0].ctx.level] + '）。'
@@ -1824,14 +1834,15 @@ CONFIG.award.gold.deduct + ' 次）。';
         const c = m.ctx;
         return '<div class="miss-item">' +
           '<div class="miss-head">' + esc(m.batch) + ' <span class="tag tag-' + c.level + '">' + AWARD_NAME[c.level] + '</span></div>' +
-          '<div>截止 ' + fmtDate(c.cutoff) + '｜批次内 ' + c.windowRecords.length + ' 条｜累计 ' +
+'<div>截止 ' + fmtDate(c.cutoff) + '｜批次内 ' + c.windowRecords.length + ' 条｜累计 ' +
             fmtNum(c.times) + ' 次 / ' + fmtNum(c.eqMl) + ' ml</div>' +
           '<div>扣此前 ' + c.priorGolds + ' 次金奖后有效 ' + fmtNum(c.effective) + ' 次</div>' +
           '<button class="btn-primary btn-sm" style="margin-top:8px" data-reg="' + i + '">登记这条</button>' +
         '</div>';
       }).join('')
     : '<div class="empty" style="padding:14px 0">没有待登记的批次</div>';
-const list = state.awards.slice().sort((a, b) =>
+
+  const list = state.awards.slice().sort((a, b) =>
     batchStartYear(a.batch) - batchStartYear(b.batch) || (AWARD_ORDER[a.level] || 0) - (AWARD_ORDER[b.level] || 0));
   if(!list.length){
     $('awardList').innerHTML = '<div class="empty" style="padding:14px 0">还没有登记过荣誉</div>';
@@ -1842,7 +1853,7 @@ const list = state.awards.slice().sort((a, b) =>
   $('awardList').innerHTML =
     '<div class="muted" style="margin:4px 0 6px">已登记：' +
       '<span class="lv-copper">铜 ' + counts.copper + '</span>｜' +
-      '<span class="lv-silver">银 ' + counts.silver + '</span>｜' +
+'<span class="lv-silver">银 ' + counts.silver + '</span>｜' +
       '<span class="lv-gold">金 ' + counts.gold + '</span>｜' +
       '<span class="lv-lifetime">终身 ' + counts.lifetime + '</span></div>' +
     list.map(a => {
@@ -1850,7 +1861,7 @@ const list = state.awards.slice().sort((a, b) =>
       return '<div class="award-item">' +
         '<div><b>' + esc(a.batch) + '</b> <span class="tag tag-' + a.level + '">' + AWARD_NAME[a.level] + '</span>' +
           (a.applyStation ? '<div class="muted">申报血站：' + esc(a.applyStation) + '</div>' : '') + '</div>' +
-(life
+        (life
           ? '<span class="muted">自动生成</span>'
           : '<div class="record-ops">' +
               '<button class="btn-ghost btn-sm" data-station="' + esc(a.id) + '">改血站</button>' +
@@ -1864,7 +1875,7 @@ function stationChoices(batch){
   const set = [];
   windowRecords(batch).forEach(r => {
     const p = String(r.place || '').trim();
-    if(p && set.indexOf(p) === -1) set.push(p);
+if(p && set.indexOf(p) === -1) set.push(p);
   });
   stationOptions().forEach(p => { if(set.indexOf(p) === -1) set.push(p); });
   return set;
@@ -1879,13 +1890,13 @@ async function registerBatch(index){
   const badges = stationBadges();
   const html = '<div style="font-size:13px;line-height:1.8">' +
       '批次：<b>' + esc(item.batch) + '</b><br>' +
-'奖项：<b class="lv-' + ctx.level + '">' + AWARD_NAME[ctx.level] + '</b>（按最高达标等级，不可修改）<br>' +
+      '奖项：<b class="lv-' + ctx.level + '">' + AWARD_NAME[ctx.level] + '</b>（按最高达标等级，不可修改）<br>' +
       '截至 ' + fmtDate(ctx.cutoff) + ' 有效 ' + fmtNum(ctx.effective) + ' 次 / ' + fmtNum(ctx.eqMl) + ' ml' +
     '</div>' +
     '<div class="muted" style="margin-top:10px">选择本次申报血站（只能选一家）</div>' +
     '<select id="regStation" class="filter-bar" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
       stations.map(s => '<option value="' + esc(s) + '">' + esc(s + (badges[s] ? '（此前申报' + AWARD_NAME[badges[s]] + '）' : '')) + '</option>').join('') +
-    '</select>';
+'</select>';
   const ok = await confirmDialog({ title: '登记 ' + item.batch + ' ' + AWARD_NAME[ctx.level], html, okText: '确认登记' });
   if(!ok) return;
   const sel = $('regStation');
@@ -1893,7 +1904,7 @@ async function registerBatch(index){
   if(!station) return showToast('请选择申报血站', 'warn');
   if(state.awards.some(a => a.level !== 'lifetime' && String(a.batch).trim() === item.batch))
     return showToast('该批次已登记过', 'warn');
-state.awards.push({ id: genId(), batch: item.batch, level: ctx.level, applyStation: station });
+  state.awards.push({ id: genId(), batch: item.batch, level: ctx.level, applyStation: station });
   syncLifetime(false);
   saveArchive();
   renderHome();
@@ -1912,14 +1923,14 @@ async function registerNext(){
 
 async function changeAwardStation(id){
   const a = state.awards.find(x => x.id === id);
-  if(!a) return;
+if(!a) return;
   const stations = stationChoices(a.batch);
   const cur = String(a.applyStation || '').trim();
   if(cur && stations.indexOf(cur) === -1) stations.unshift(cur);
   if(!stations.length) return showToast('没有可选血站', 'warn');
   const html = '<div style="font-size:13px">' + esc(a.batch) + '｜' + AWARD_NAME[a.level] + '</div>' +
     '<div class="muted" style="margin-top:10px">修改申报血站（等级不可修改）</div>' +
-'<select id="regStation" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
+    '<select id="regStation" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
       stations.map(s => '<option value="' + esc(s) + '"' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>').join('') +
     '</select>';
   const ok = await confirmDialog({ title: '修改申报血站', html, okText: '保存' });
@@ -1934,7 +1945,7 @@ async function changeAwardStation(id){
 }
 
 async function deleteAward(id){
-  const a = state.awards.find(x => x.id === id);
+const a = state.awards.find(x => x.id === id);
   if(!a) return;
   const ok = await confirmDialog({
     title: '删除荣誉记录',
@@ -1947,7 +1958,7 @@ async function deleteAward(id){
   saveArchive();
   renderAwards();
   renderHome();
-showToast('已删除', 'success');
+  showToast('已删除', 'success');
 }
 
 function toggleAllBatches(){
@@ -1965,12 +1976,12 @@ function toggleAllBatches(){
         const c = r.ctx;
         const state = r.registered ? '<span class="tag tag-silver">已登记</span>'
           : (c.level ? '<span class="tag tag-' + c.level + '">待登记·' + AWARD_NAME[c.level] + '</span>'
-                     : '<span class="muted">未达门槛</span>');
+: '<span class="muted">未达门槛</span>');
         return '<div class="miss-item' + (r.registered || !c.level ? ' dim' : '') + '">' +
           '<div class="miss-head">' + esc(r.batch) + '（截止 ' + fmtDate(c.cutoff) + '）　' + state + '</div>' +
           '<div>批次内 ' + c.windowRecords.length + ' 条｜截至截止日累计 ' + fmtNum(c.times) + ' 次 / ' + fmtNum(c.eqMl) + ' ml</div>' +
           '<div>扣此前 ' + c.priorGolds + ' 次金奖后有效 ' + fmtNum(c.effective) + ' 次' +
-(c.level ? '（达标 ' + AWARD_NAME[c.level] + '）'
+            (c.level ? '（达标 ' + AWARD_NAME[c.level] + '）'
                      : '（距铜奖还差 ' + fmtNum(Math.max(0, CONFIG.award.copper.times - c.effective)) + ' 次）') + '</div>' +
         '</div>';
       }).join('')
@@ -1984,7 +1995,7 @@ function toggleAllBatches(){
    ===================================================================== */
 function openData(){
   $('importText').value = '';
-  const bytes = new Blob([archiveJson()]).size;
+const bytes = new Blob([archiveJson()]).size;
   $('archiveSize').innerText = '当前档案：记录 ' + state.records.length + ' 条、荣誉 ' + state.awards.length +
     ' 条，约 ' + (bytes / 1024).toFixed(1) + ' KB';
   openModal('dataModal');
@@ -1995,7 +2006,7 @@ function exportJson(){
   if(downloadFile(name, archiveJson(), 'application/json;charset=utf-8')) showToast('已导出 ' + name, 'success');
 }
 function exportCsv(){
-const cell = v => {
+  const cell = v => {
     const s = String(v == null ? '' : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
@@ -2006,7 +2017,7 @@ const cell = v => {
   });
   const csv = '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n');
   const name = 'blood-honor-' + fmtDate(todayStart()) + '.csv';
-  if(downloadFile(name, csv, 'text/csv;charset=utf-8')) showToast('已导出 ' + name, 'success');
+if(downloadFile(name, csv, 'text/csv;charset=utf-8')) showToast('已导出 ' + name, 'success');
 }
 
 async function importArchiveText(text){
@@ -2017,7 +2028,7 @@ async function importArchiveText(text){
   const mode = $('importMode').value;
 
   if(mode === 'merge'){
-const ok = await confirmDialog({
+    const ok = await confirmDialog({
       title: '合并导入',
       html: '备份里：记录 ' + incoming.records.length + ' 条、荣誉 ' + incoming.awards.length + ' 条。<br>' +
         '将只补充当前档案没有的内容，重复的自动跳过，现有数据不会被删除。',
@@ -2033,7 +2044,7 @@ const ok = await confirmDialog({
     if($('recordModal').classList.contains('show')) switchTab('list');
     openData();
     showToast('合并完成：新增记录 ' + added.addRec + ' 条、荣誉 ' + added.addAward + ' 条', 'success');
-    return;
+return;
   }
 
   const ok = await confirmDialog({
@@ -2047,7 +2058,7 @@ const ok = await confirmDialog({
   syncLifetime(false);
   saveArchive();
   UI.station = UI.year = UI.type = UI.keyword = '';
-refreshFilters();
+  refreshFilters();
   renderHome();
   if($('recordModal').classList.contains('show')) switchTab('list');
   openData();
@@ -2065,7 +2076,7 @@ async function clearAll(){
   if(!ok1) return;
   const ok2 = await confirmDialog({ title: '再次确认', html: '真的要清空吗？此操作不可撤销。', okText: '确认清空', danger: true });
   if(!ok2) return;
-  state = { info: { nick: '', blood: '' }, records: [], awards: [] };
+state = { info: { nick: '', blood: '' }, records: [], awards: [] };
   saveArchive();
   UI.station = UI.year = UI.type = UI.keyword = '';
   refreshFilters();
@@ -2078,7 +2089,7 @@ async function clearAll(){
    模块 11｜界面：基本信息与说明
    ===================================================================== */
 function openProfile(){
-$('inputNick').value = state.info.nick || '';
+  $('inputNick').value = state.info.nick || '';
   $('inputBlood').value = state.info.blood || '';
   openModal('profileModal');
 }
@@ -2097,7 +2108,7 @@ function saveProfile(){
 function bind(){
   /* 首页 */
   $('honorName').addEventListener('click', openProfile);
-  document.querySelector('.blood-type').addEventListener('click', openProfile);
+document.querySelector('.blood-type').addEventListener('click', openProfile);
   $('nextToggle').addEventListener('click', () => {
     const body = $('nextBody');
     const open = body.classList.toggle('open');
@@ -2105,7 +2116,7 @@ function bind(){
   });
   $('ruleToggle').addEventListener('click', () => {
     const open = $('ruleDetail').classList.toggle('open');
-$('ruleToggle').innerText = open ? '口径与规则说明 ▾' : '口径与规则说明 ▸';
+    $('ruleToggle').innerText = open ? '口径与规则说明 ▾' : '口径与规则说明 ▸';
   });
   document.querySelectorAll('.func-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -2121,7 +2132,7 @@ $('ruleToggle').innerText = open ? '口径与规则说明 ▾' : '口径与规�
   document.addEventListener('click', ev => {
     const closer = ev.target.closest('[data-close]');
     if(closer) closeModal(closer.dataset.close);
-    const tabber = ev.target.closest('[data-tab]');
+const tabber = ev.target.closest('[data-tab]');
     if(tabber) switchTab(tabber.dataset.tab);
     if(ev.target.classList && ev.target.classList.contains('modal')) closeModal(ev.target.id);
   });
@@ -2132,15 +2143,14 @@ $('ruleToggle').innerText = open ? '口径与规则说明 ▾' : '口径与规�
   /* 记录中心 */
   $('tabList').addEventListener('click', () => switchTab('list'));
   $('tabStation').addEventListener('click', () => switchTab('station'));
-$('tabYear').addEventListener('click', () => switchTab('year'));
+  $('tabYear').addEventListener('click', () => switchTab('year'));
   $('btnAddRec').addEventListener('click', () => openRecForm(null));
   $('btnBatch').addEventListener('click', openBatch);
   $('filterKw').addEventListener('input', e => { UI.keyword = e.target.value.trim(); renderRecords(); });
   $('filterStation').addEventListener('change', e => { UI.station = e.target.value; renderRecords(); });
   $('filterYear').addEventListener('change', e => { UI.year = e.target.value; renderRecords(); });
   $('filterType').addEventListener('change', e => { UI.type = e.target.value; renderRecords(); });
-
-  /* 列表内操作（事件委托） */
+/* 列表内操作（事件委托） */
   $('recordList').addEventListener('click', ev => {
     const editBtn = ev.target.closest('[data-edit]');
     if(editBtn){
@@ -2154,10 +2164,10 @@ $('tabYear').addEventListener('click', () => switchTab('year'));
 
   /* 表单 */
   ['recDate', 'recType', 'recVal', 'recStationNew'].forEach(id => {
-$(id).addEventListener('input', updateRecWarn);
+    $(id).addEventListener('input', updateRecWarn);
     $(id).addEventListener('change', updateRecWarn);
   });
-  $('recStation').addEventListener('change', () => { if($('recStation').value) $('recStationNew').value = ''; updateRecWarn(); });
+  $('recStation').addEventListener('change', () => { syncStationRow(); updateRecWarn(); });
   $('btnSaveRec').addEventListener('click', saveRecord);
 
   /* 批量导入 */
@@ -2166,7 +2176,7 @@ $(id).addEventListener('input', updateRecWarn);
   $('btnClearBatch').addEventListener('click', openBatch);
   $('batchFile').addEventListener('change', ev => {
     const file = ev.target.files && ev.target.files[0];
-    if(!file) return;
+if(!file) return;
     const reader = new FileReader();
     reader.onload = () => { $('batchText').value = String(reader.result || ''); previewBatch(); };
     reader.onerror = () => showToast('文件读取失败', 'error');
@@ -2175,7 +2185,7 @@ $(id).addEventListener('input', updateRecWarn);
   });
   $('batchDup').addEventListener('change', updateBatchBtn);
   $('btnConfirmBatch').addEventListener('click', confirmBatch);
-$('batchList').addEventListener('click', ev => {
+  $('batchList').addEventListener('click', ev => {
     const revert = ev.target.closest('[data-revert]');
     if(revert) return revertBatchRow(Number(revert.dataset.revert));
     const fix = ev.target.closest('[data-fix]');
@@ -2190,7 +2200,7 @@ $('batchList').addEventListener('click', ev => {
   });
   $('awardList').addEventListener('click', ev => {
     const st = ev.target.closest('[data-station]');
-    if(st) return changeAwardStation(st.dataset.station);
+if(st) return changeAwardStation(st.dataset.station);
     const del = ev.target.closest('[data-award-del]');
     if(del) deleteAward(del.dataset.awardDel);
   });
@@ -2200,7 +2210,7 @@ $('batchList').addEventListener('click', ev => {
   $('btnExportJson').addEventListener('click', exportJson);
   $('btnExportCsv').addEventListener('click', exportCsv);
   $('btnPickArchive').addEventListener('click', () => $('archiveFile').click());
-$('archiveFile').addEventListener('change', ev => {
+  $('archiveFile').addEventListener('change', ev => {
     const file = ev.target.files && ev.target.files[0];
     if(!file) return;
     const reader = new FileReader();
