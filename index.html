@@ -160,7 +160,7 @@ button:active{opacity:.9;transform:scale(.995)}
 .form-row label{display:block;font-size:13px;color:var(--brand-text2);margin-bottom:6px}
 .form-row input,.form-row select,.form-row textarea{
   width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--brand-line);
-background:#fff;color:var(--ink);
+  background:#fff;color:var(--ink);
 }
 .form-row textarea{min-height:120px;line-height:1.6;resize:vertical}
 .form-row textarea[readonly]{background:var(--brand-soft)}
@@ -222,7 +222,7 @@ background:#fff;color:var(--ink);
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);
   background:rgba(59,51,40,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
-line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-events:none;
+  line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-events:none;
   transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.2);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -267,7 +267,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
 
       <div class="collapse-wrap">
         <div class="collapse-head" id="nextToggle">📅 下次献血间隔参考 <span>▶</span></div>
-<div class="collapse-body" id="nextBody"><div id="nextInfo"></div></div>
+        <div class="collapse-body" id="nextBody"><div id="nextInfo"></div></div>
       </div>
 
     </div>
@@ -288,7 +288,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
     <div class="form-row">
       <label>昵称</label>
       <input id="inputNick" placeholder="输入你的昵称">
-</div>
+    </div>
     <div class="form-row">
       <label>血型</label>
       <select id="inputBlood">
@@ -318,7 +318,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
 
     <div id="viewList">
       <div style="display:flex;gap:8px;margin-bottom:12px;">
-<button class="btn-primary" style="flex:1" id="btnAddRec">新增记录</button>
+        <button class="btn-primary" style="flex:1" id="btnAddRec">新增记录</button>
         <button class="btn-primary" style="flex:1" id="btnBatch">批量导入</button>
       </div>
       <input id="filterKw" class="search-input" type="search" placeholder="搜索日期或血站，如 2021 / 市中心血站">
@@ -341,7 +341,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
         ① 一行一条：日期 + 类型 + 数量 + 血站；<br>
         ② 按血站分组：先写血站名（可带“28次”），下面若干行只写日期 + 类型 + 数量，自动归属该血站。<br>
         支持空格、逗号、制表符、CSV 与中文日期，也可直接选 .txt / .csv 文件。
-</div>
+      </div>
       <div class="form-row">
         <textarea id="batchText" placeholder="示例一：&#10;2016-10-29 全血 200ml 市中心血站&#10;2018/09/15 单采血小板 1.5 市中心血站&#10;&#10;示例二（按血站分组）：&#10;某市中心血站 28次&#10;2024-03-05 全血400ml&#10;2023-11-20 单采成分血2治疗量"></textarea>
       </div>
@@ -356,7 +356,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
       <div id="batchActions" style="display:none">
         <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--brand-text2);margin-bottom:10px;">
           <input type="checkbox" id="batchDup" style="width:auto;margin:0">同时导入疑似重复记录
-</label>
+        </label>
         <div class="modal-actions" style="margin-top:8px">
           <button class="btn-primary" id="btnConfirmBatch">确认导入</button>
           <button class="btn-ghost" data-tab="list">返回记录</button>
@@ -383,7 +383,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
         <input type="number" id="recVal" min="0.1" step="0.1" inputmode="decimal">
       </div>
       <div class="form-row">
-<label>献血地点（选择已有或手动输入新血站）</label>
+        <label>献血地点（选择已有或手动输入新血站）</label>
         <select id="recStation"><option value="">-- 手动输入新血站 --</option></select>
       </div>
       <div class="form-row" id="stationNewRow" style="display:none"><input type="text" id="recStationNew" placeholder="手动输入血站名称" autocomplete="off"></div>
@@ -406,7 +406,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
     <button class="btn-primary btn-block" id="btnRegNext" style="margin-bottom:10px">⚡ 登记最早漏填批次</button>
 
     <div class="section-title" style="margin-top:6px">待登记批次（等级按最高自动确定）</div>
-<div id="pendingList"></div>
+    <div id="pendingList"></div>
 
     <div class="rule-toggle" id="allToggle" style="margin-bottom:4px">📋 已截止但未达门槛的批次 ▸</div>
     <div id="allBatches" style="display:none"></div>
@@ -432,7 +432,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
 
     <div class="section-title">导入</div>
     <div class="modal-actions" style="margin-top:0">
-<button class="btn-primary" style="flex:1 1 100%" id="btnPickArchive">选择 JSON 备份文件</button>
+      <button class="btn-primary" style="flex:1 1 100%" id="btnPickArchive">选择 JSON 备份文件</button>
     </div>
     <input type="file" id="archiveFile" accept=".json,application/json" style="display:none">
     <div class="form-row" style="margin-top:10px">
@@ -453,7 +453,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
 
     <div class="btn-zone-danger" style="margin-top:18px;padding:12px;border-radius:14px;border:1px dashed var(--danger-line);background:var(--danger-soft)">
       <div style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px">危险操作</div>
-<button class="btn-danger btn-block" id="btnClearAll">清空全部数据</button>
+      <button class="btn-danger btn-block" id="btnClearAll">清空全部数据</button>
       <div class="muted" style="margin-top:8px">只清空当前档案，不动浏览器里的其他数据。操作前会再确认一次。</div>
     </div>
 
@@ -472,7 +472,7 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
         <div class="help-item">② 等效血量口径：全血按填写 ml 计；血小板 2010-01-01 起 1 治疗量记 200ml，此前 1 治疗量记 800ml。统计、评奖都按等效 ml 算。</div>
         <div class="help-item">③ 详情页可按血站 / 年份 / 类型筛选，搜索框可查日期或血站。</div>
         <div class="help-item">④ “批量导入”支持一行一条，或“按献血地点”分组（血站名一行，其下记录自动归属），也支持 txt / csv 文件。年份被识别成 206、20206 会自动补全；同一血站内日期顺序明显错乱的行会自动按上下行年份修正，并标注原日期、可一键还原。</div>
-<div class="help-item">⑤ 录入时会提醒同日同站重复、间隔不足、血小板年度超限等，最终以血站体检为准。</div>
+        <div class="help-item">⑤ 录入时会提醒同日同站重复、间隔不足、血小板年度超限等，最终以血站体检为准。</div>
       </div>
       <div class="help-sec">
         <div class="help-title">2. 评奖与登记</div>
@@ -488,7 +488,6 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
         <div class="help-item">② 恢复时选“选择 JSON 备份文件”，可以覆盖或合并导入；合并只补充当前档案里没有的记录。</div>
         <div class="help-item">③ “导出 CSV 表格”给血站核对用，Excel / WPS 可直接打开。</div>
         <div class="help-item">④ 误删记录后屏幕下方会出现“撤销”，6 秒内可一键恢复。</div>
-<div class="help-item" style="color:var(--brand-text3);font-size:11px">版本 <span id="appVersion"></span></div>
       </div>
     </div>
     <div class="modal-actions"><button class="btn-primary" data-close="helpModal">知道了</button></div>
@@ -514,7 +513,6 @@ line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-e
 /* =====================================================================
    模块 1｜配置
    ===================================================================== */
-const APP_VERSION = '2.1·12-21';
 const LS_KEY = 'bloodData';
 const SCHEMA = 2;
 
@@ -591,7 +589,7 @@ function copyText(text, done){
 }
 function legacyCopy(text, done){
   const ta = document.createElement('textarea');
-ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
   document.body.appendChild(ta); ta.select();
   let ok = false;
   try{ ok = document.execCommand('copy'); }catch(e){}
@@ -614,7 +612,7 @@ function normalizeArchive(raw){
     .map(r => {
       let id = String(r.id == null ? '' : r.id).trim();
       if(!/^[A-Za-z0-9_-]{1,64}$/.test(id) || recIds.has(id)) id = genId();
-recIds.add(id);
+      recIds.add(id);
       const val = Number(r.val);
       const dt = parseDate(r.date);
       return {
@@ -643,7 +641,8 @@ recIds.add(id);
       };
     })
     .filter(a => a.batch);
-return {
+
+  return {
     info: {
       nick: String(info.nick == null ? '' : info.nick).trim(),
       blood: String(info.blood == null ? '' : info.blood).trim()
@@ -682,7 +681,7 @@ function saveArchive(){
       info: state.info,
       records: state.records,
       awards: state.awards
-}));
+    }));
     return true;
   }catch(e){
     showDialog({ title: '保存失败', html: '本地保存失败：' + esc(e.message) + '<br>可能是隐私模式或存储已满，请立即下载 JSON 备份。' });
@@ -743,7 +742,7 @@ base.records.push(r);
    模块 4｜计算层（统计 / 间隔 / 批次 / 评奖）
    ===================================================================== */
 function isOldPlate(r){
-const cutoff = parseDate(CONFIG.plateHistoryCutoff);
+  const cutoff = parseDate(CONFIG.plateHistoryCutoff);
   const dt = parseDate(r.date);
   return r.type === 'plate' && !!dt && !!cutoff && dt < cutoff;
 }
@@ -773,7 +772,7 @@ function computeStats(){
 
     totalBlood = round2(totalBlood + ml);
     totalPlate = round2(totalPlate + pt);
-rawTimes = round2(rawTimes + times);
+    rawTimes = round2(rawTimes + times);
     totalEqMl = round2(totalEqMl + eq);
     if(isOldPlate(r)){
       oldTimes = round2(oldTimes + val * (CONFIG.plateOldTimesPerUnit - 1));
@@ -795,7 +794,7 @@ if(!byStation[place]) byStation[place] = { count: 0, blood: 0, plate: 0, eqMl: 0
       byYear[y].count++;
       byYear[y].blood = round2(byYear[y].blood + ml);
       byYear[y].plate = round2(byYear[y].plate + pt);
-byYear[y].times = round2(byYear[y].times + times);
+      byYear[y].times = round2(byYear[y].times + times);
       byYear[y].eqMl = round2(byYear[y].eqMl + eq);
       if(!firstDate || r.date < firstDate) firstDate = r.date;
       if(!lastRec || dt > parseDate(lastRec.date)) lastRec = r;
@@ -821,7 +820,7 @@ function getHonorInfo(s){
       fmtNum(s.awardMl) + ' ml，已够金奖门槛 8000 ml。';
   }else if(s.awardMl >= CONFIG.award.silver.ml){
     label = '可申报银奖';
-tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml，距金奖 8000 ml 还差 ' + left(CONFIG.award.gold.ml) + '。';
+    tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml，距金奖 8000 ml 还差 ' + left(CONFIG.award.gold.ml) + '。';
   }else if(s.awardMl >= CONFIG.award.copper.ml){
     label = '可申报铜奖';
     tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml，距银奖 6000 ml 还差 ' + left(CONFIG.award.silver.ml) + '。';
@@ -845,7 +844,7 @@ function donateDuration(firstDate){
   const now = todayStart();
   if(start > now) return '0天';
   let y = now.getFullYear() - start.getFullYear();
-let m = now.getMonth() - start.getMonth();
+  let m = now.getMonth() - start.getMonth();
   let d = now.getDate() - start.getDate();
   if(d < 0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
   if(m < 0){ y--; m += 12; }
@@ -871,7 +870,7 @@ if(!lastRec) return '暂无献血记录，录入后会显示间隔参考';
   let nextPlate, nextFull;
   if(lastRec.type === 'full'){
     nextPlate = addDays(lastDt, CONFIG.intervals.plateAfterFull);
-nextFull = addDays(lastDt, CONFIG.intervals.fullAfterFull);
+    nextFull = addDays(lastDt, CONFIG.intervals.fullAfterFull);
   }else{
     nextPlate = addDays(lastDt, CONFIG.intervals.plateAfterPlate);
     nextFull = addDays(lastDt, CONFIG.intervals.fullAfterPlate);
@@ -889,6 +888,7 @@ lines.push('▪ 可献血小板：' + (dPlate <= 0
   lines.push('<div class="muted" style="margin-top:4px">⚠ 仅供法规间隔参考，实际能否献血以血站体检为准。</div>');
   return lines.join('<br>');
 }
+
 /* ---- 批次与评奖 ---- */
 function batchRange(batch){
   const s = String(batch || '');
@@ -915,7 +915,7 @@ function listBatches(){
   if(years.length){
     const earliest = Math.min.apply(null, years);
     startEven = earliest - (earliest % 2);
-}
+  }
   const endEven = nowYear - (nowYear % 2) + 2;
   const set = new Set();
   for(let y = startEven; y <= endEven; y += 2) set.add(y + '-' + (y + 1));
@@ -943,7 +943,7 @@ function windowRecords(batch){
   const r = batchRange(batch);
   if(!r) return [];
   const cutoff = batchCutoff(batch), today = todayStart();
-return state.records.filter(rec => {
+  return state.records.filter(rec => {
     const d = parseDate(rec.date);
     if(!d || d > today) return false;
     const y = d.getFullYear();
@@ -968,7 +968,7 @@ function batchContext(batch){
     valid: true, cutoff, status: batchStatus(batch),
     windowRecords: windowRecords(batch),
     times: cum.times, eqMl: cum.eqMl, priorGolds: prior, effective,
-level: levelByMl(effective)
+    level: levelByMl(effective)
   };
 }
 function registeredBatches(){
@@ -998,7 +998,7 @@ function allClosedBatches(){
 function stationBadges(){
   const map = {};
   state.awards.forEach(a => {
-if(a.level === 'lifetime') return;
+    if(a.level === 'lifetime') return;
     const st = String(a.applyStation || '').trim();
     if(!st) return;
     if(!map[st] || (AWARD_ORDER[a.level] || 0) > (AWARD_ORDER[map[st]] || 0)) map[st] = a.level;
@@ -1054,7 +1054,7 @@ const compactCjk = line => String(line).replace(/([\u4e00-\u9fa5])\s+(?=[\u4e00-
 function extractDate(line){
   let m = line.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?/);
   if(m) return { date: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), text: m[0] };
-m = line.match(/\b(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
+  m = line.match(/\b(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
   if(m) return { date: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), text: m[0] };
   m = line.match(/(20\d{2})\s*年\s*/);
   if(m) return { date: new Date(Number(m[1]), 0, 1), text: m[0] };
@@ -1083,7 +1083,7 @@ function parseRecordLine(rawLine){
     if(d0.date){
       date = d0.date;
       parts.slice(1).forEach(p => { if(!type) type = detectType(p); });
-for(let i = 1; i < parts.length; i++){
+      for(let i = 1; i < parts.length; i++){
         if(detectType(parts[i])) continue;
         const vm = parts[i].match(/(\d+(?:\.\d+)?)/);
         if(vm){ val = Number(vm[1]); break; }
@@ -1116,7 +1116,7 @@ for(let i = 1; i < parts.length; i++){
       if(!type) type = 'full';
       candidates.push({ n, unit: 'ml' });
     }else if(/治疗量|单位|个治疗量|^u$/i.test(u)){
-if(!type) type = 'plate';
+      if(!type) type = 'plate';
       candidates.push({ n, unit: 'unit' });
     }else{
       candidates.push({ n, unit: 'plain' });
@@ -1141,7 +1141,7 @@ const unitC = candidates.filter(c => c.unit === 'unit');
     .replace(/\d+(?:\.\d+)?\s*(ml|毫升|治疗量|单位|个治疗量|u|次)?/gi, ' ')
     .replace(/(?:单|机)\s*采|成\s*分\s*血|血\s*小\s*板|全\s*血|治\s*疗\s*量|单\s*位/gi, ' ')
     .replace(/[,.:;()\[\]|｜·•\-—–~～．。]/g, ' ')
-.replace(/\s+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
   if(placeText && placeText.replace(/[^\u4e00-\u9fa5A-Za-z]/g, '').length < 2) placeText = '';
   if(!placeText){
@@ -1171,7 +1171,7 @@ function parseLines(lines){
   const out = [];
 
   lines.forEach(raw => {
-const rawTrim = String(raw).trim();
+    const rawTrim = String(raw).trim();
     const yr = fixShortYear(rawTrim);
     const guessed = yr !== rawTrim;
     const line = compactCjk(yr).replace(/^\s*\d{1,3}\s*[.、)．]\s+/, '');
@@ -1202,7 +1202,7 @@ if(/^\d+\s*次$/.test(line)) return;
     if(!r) return;
     if(r.ok && currentStation && (!r.place || r.place === '未填写血站')){
       r.place = currentStation;
-r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
+      r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
         round2(x.val) === round2(r.val) && String(x.place || '').trim() === currentStation);
     }
     out.push(r);
@@ -1225,7 +1225,7 @@ r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
         const guess = list[i + 1] && list[i + 1].date ? list[i + 1].date.slice(0, 4) + cur.slice(4) : '';
         const prevDate = i > 0 ? list[i - 1].date : '';
         const consistent = !!guess && (!prevDate || (trend === 'desc' ? guess < prevDate : guess > prevDate));
-if(consistent){
+        if(consistent){
           list[i].autoFrom = cur;
           list[i].date = guess;
           list[i].suggestDate = guess;
@@ -1255,7 +1255,7 @@ if(consistent){
    ===================================================================== */
 let toastTimer = null;
 function showToast(msg, type){
-const el = $('toast');
+  const el = $('toast');
   if(!el) return;
   el.innerText = msg;
   el.className = 'toast show' + (type ? ' ' + type : '');
@@ -1281,7 +1281,7 @@ function openDialog(opts){
     ok.className = opts.danger ? 'danger' : '';
     $('dialogCancel').style.display = opts.hideCancel ? 'none' : '';
     $('dialogCancel').innerText = opts.cancelText || '取消';
-openModal('dialogModal');
+    openModal('dialogModal');
   });
 }
 function finishDialog(val){
@@ -1316,7 +1316,7 @@ function hideUndo(){
    ===================================================================== */
 const UI = {
   tab: 'list', keyword: '', station: '', year: '', type: '',
-batch: { rows: [], total: 0, groups: 0, checks: [] },
+  batch: { rows: [], total: 0, groups: 0, checks: [] },
   pending: []
 };
 
@@ -1341,7 +1341,7 @@ function renderHome(){
   $('bloodType').innerText = state.info.blood || '未填写';
   $('totalBlood').innerText = fmtNum(s.totalBlood);
   $('totalPlate').innerText = fmtNum(s.totalPlate);
-$('totalEqMl').innerText = fmtNum(s.totalEqMl);
+  $('totalEqMl').innerText = fmtNum(s.totalEqMl);
   $('totalEqLbl').innerText = '总等效献血（ml）';
   $('nextInfo').innerHTML = nextDonateHtml(s.lastRec);
 }
@@ -1461,7 +1461,7 @@ function buildYearChart(byYear){
   const W = 320, H = 150, padL = 6, padR = 6, padT = 18, padB = 24;
   const innerW = W - padL - padR, innerH = H - padT - padB;
 const gap = years.length > 12 ? 2 : 6;
-const barW = Math.max(4, (innerW - gap * (years.length - 1)) / years.length);
+  const barW = Math.max(4, (innerW - gap * (years.length - 1)) / years.length);
   let bars = '';
   years.forEach((y, i) => {
     const v = byYear[y].count;
@@ -1495,7 +1495,7 @@ function renderYears(){
   const years = Object.keys(s.byYear).sort((a, b) => b - a);
   if(!years.length){ $('yearList').innerHTML = '<div class="empty">暂无年度数据</div>'; return; }
 $('yearList').innerHTML = years.map(y => {
-const v = s.byYear[y];
+    const v = s.byYear[y];
     return '<div class="org-item">' +
       '<div class="org-name">' + y + ' 年</div>' +
       '<div class="org-row">献血 ' + v.count + ' 次｜全血 ' + fmtNum(v.blood) + ' ml｜血小板 ' + fmtNum(v.plate) + ' 治疗量</div>' +
@@ -1519,7 +1519,7 @@ function syncStationRow(){
   const picking = !!$('recStation').value;
 const row = $('stationNewRow');
   if(row) row.style.display = picking ? 'none' : 'block';
-if(picking) $('recStationNew').value = '';
+  if(picking) $('recStationNew').value = '';
 }
 const formStation = () => $('recStation').value || $('recStationNew').value.trim();
 
@@ -1543,7 +1543,7 @@ function recordWarnings(editId, dateStr, type, val, place){
   if(type === 'full' && val > 0 && val < CONFIG.fullMlPerTime) warns.push('⚠ 全血不足 ' + CONFIG.fullMlPerTime + 'ml，通常不计 1 次');
   if(type === 'plate' && val > 2) warns.push('⚠ 单次血小板超过 2 治疗量，请核对');
 const others = state.records.filter(r => r.id !== editId);
-const sameDay = others.filter(r => r.date === dateStr && String(r.place || '').trim() === place);
+  const sameDay = others.filter(r => r.date === dateStr && String(r.place || '').trim() === place);
   if(sameDay.length) warns.push('⚠ 同日同站已有记录，疑似重复录入');
   const otherStation = others.filter(r => r.date === dateStr && String(r.place || '').trim() !== place);
   if(otherStation.length) warns.push('ℹ️ 该日期在其他血站也有记录：' + otherStation.map(r => r.place).join('、'));
@@ -1710,7 +1710,7 @@ function updateBatchBtn(){
 function revertBatchRow(i){
   const r = UI.batch.rows[i];
 if(!r || !r.autoFrom) return;
-r.date = r.autoFrom;
+  r.date = r.autoFrom;
   r.autoFrom = '';
   r.dup = state.records.some(x => x.date === r.date && x.type === r.type &&
     round2(x.val) === round2(r.val) && String(x.place || '').trim() === r.place);
@@ -1735,7 +1735,7 @@ function confirmBatch(){
   rows.forEach(r => state.records.push({ id: genId(), date: r.date, type: r.type, val: r.val, place: r.place }));
 saveArchive();
   UI.batch = { rows: [], total: 0, groups: 0, checks: [] };
-$('batchText').value = '';
+  $('batchText').value = '';
   refreshFilters();
   renderHome();
   switchTab('list');
@@ -1762,7 +1762,7 @@ function renderAwards(){
         const c = m.ctx;
         return '<div class="miss-item">' +
           '<div class="miss-head">' + esc(m.batch) + '（截止 ' + fmtDate(c.cutoff) + '）　' +
-'<span class="tag tag-' + c.level + '">' + AWARD_NAME[c.level] + '</span></div>' +
+            '<span class="tag tag-' + c.level + '">' + AWARD_NAME[c.level] + '</span></div>' +
           '<div>累计等效 ' + fmtNum(c.eqMl) + ' ml</div>' +
           (c.priorGolds
             ? '<div>扣此前 ' + c.priorGolds + ' 次金奖（每次 8000 ml）后有效 ' + fmtNum(c.effective) + ' ml</div>'
@@ -1907,7 +1907,7 @@ function toggleAllBatches(){
         const c = r.ctx;
         return '<div class="miss-item dim">' +
           '<div class="miss-head">' + esc(r.batch) + '（截止 ' + fmtDate(c.cutoff) + '）　' +
-'<span class="muted">未达门槛</span></div>' +
+            '<span class="muted">未达门槛</span></div>' +
           '<div>累计等效 ' + fmtNum(c.eqMl) + ' ml</div>' +
           (c.priorGolds
             ? '<div>扣此前 ' + c.priorGolds + ' 次金奖后有效 ' + fmtNum(c.effective) + ' ml</div>'
@@ -1933,7 +1933,7 @@ const bytes = new Blob([archiveJson()]).size;
 
 function exportJson(){
   const name = 'blood-honor-' + fmtDate(todayStart()) + '.json';
-if(downloadFile(name, archiveJson(), 'application/json;charset=utf-8')) showToast('已导出 ' + name, 'success');
+  if(downloadFile(name, archiveJson(), 'application/json;charset=utf-8')) showToast('已导出 ' + name, 'success');
 }
 function exportCsv(){
   const cell = v => {
@@ -1954,7 +1954,7 @@ async function importArchiveText(text){
   if(!text || !text.trim()) return showToast('请先选择文件或粘贴备份内容', 'warn');
   const built = buildImportedArchive(text);
   if(built.error) return showToast(built.error, 'error');
-const incoming = built.archive;
+  const incoming = built.archive;
   const mode = $('importMode').value;
 
   if(mode === 'merge'){
@@ -1984,7 +1984,7 @@ return;
     okText: '确认覆盖', danger: true
   });
   if(!ok) return;
-state = incoming;
+  state = incoming;
   syncLifetime(false);
   saveArchive();
   UI.station = UI.year = UI.type = UI.keyword = '';
@@ -2016,7 +2016,7 @@ state = { info: { nick: '', blood: '' }, records: [], awards: [] };
 }
 
 /* =====================================================================
-模块 11｜界面：基本信息与说明
+   模块 11｜界面：基本信息与说明
    ===================================================================== */
 function openProfile(){
   $('inputNick').value = state.info.nick || '';
@@ -2043,7 +2043,7 @@ document.querySelector('.blood-type').addEventListener('click', openProfile);
     const body = $('nextBody');
     const open = body.classList.toggle('open');
     $('nextToggle').querySelector('span').innerText = open ? '▾' : '▶';
-});
+  });
   document.querySelectorAll('.func-card').forEach(card => {
     card.addEventListener('click', () => {
       const target = card.dataset.open;
@@ -2070,7 +2070,7 @@ const tabber = ev.target.closest('[data-tab]');
   $('tabList').addEventListener('click', () => switchTab('list'));
   $('tabStation').addEventListener('click', () => switchTab('station'));
   $('tabYear').addEventListener('click', () => switchTab('year'));
-$('btnAddRec').addEventListener('click', () => openRecForm(null));
+  $('btnAddRec').addEventListener('click', () => openRecForm(null));
   $('btnBatch').addEventListener('click', openBatch);
   $('filterKw').addEventListener('input', e => { UI.keyword = e.target.value.trim(); renderRecords(); });
   $('filterStation').addEventListener('change', e => { UI.station = e.target.value; renderRecords(); });
@@ -2091,7 +2091,7 @@ $('btnAddRec').addEventListener('click', () => openRecForm(null));
   /* 表单 */
   ['recDate', 'recType', 'recVal', 'recStationNew'].forEach(id => {
     $(id).addEventListener('input', updateRecWarn);
-$(id).addEventListener('change', updateRecWarn);
+    $(id).addEventListener('change', updateRecWarn);
   });
   $('recStation').addEventListener('change', () => { syncStationRow(); updateRecWarn(); });
   $('btnSaveRec').addEventListener('click', saveRecord);
@@ -2113,7 +2113,7 @@ if(!file) return;
   $('btnConfirmBatch').addEventListener('click', confirmBatch);
   $('batchList').addEventListener('click', ev => {
     const revert = ev.target.closest('[data-revert]');
-if(revert) return revertBatchRow(Number(revert.dataset.revert));
+    if(revert) return revertBatchRow(Number(revert.dataset.revert));
     const fix = ev.target.closest('[data-fix]');
     if(fix) fixBatchRow(Number(fix.dataset.fix));
   });
@@ -2137,7 +2137,7 @@ if(st) return changeAwardStation(st.dataset.station);
   $('btnExportCsv').addEventListener('click', exportCsv);
   $('btnPickArchive').addEventListener('click', () => $('archiveFile').click());
   $('archiveFile').addEventListener('change', ev => {
-const file = ev.target.files && ev.target.files[0];
+    const file = ev.target.files && ev.target.files[0];
     if(!file) return;
     const reader = new FileReader();
     reader.onload = () => { $('importText').value = String(reader.result || ''); importArchiveText($('importText').value); };
@@ -2168,7 +2168,6 @@ const file = ev.target.files && ev.target.files[0];
 }
 
 function boot(){
-  $('appVersion').innerText = APP_VERSION;
   state = loadArchive();
   syncLifetime(false);
   bind();
