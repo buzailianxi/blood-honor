@@ -80,14 +80,15 @@ background:linear-gradient(180deg,var(--brand-card3),var(--brand-card2));
 }
 .blood-type b{font-size:18px;color:var(--brand-ink)}
 .stat-area{margin-top:16px}
-.stat-main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat-extra{margin-top:12px}
-.stat-item{border-radius:14px;padding:14px 12px;text-align:center;border:1px solid var(--brand-line)}
-.stat-main .stat-item{background:linear-gradient(145deg,var(--brand-soft),var(--brand-soft2))}
-.stat-extra .stat-item{background:var(--brand-soft)}
-.stat-item .num{font-weight:800;color:var(--brand-ink);font-size:20px}
-.stat-main .num{font-size:24px}
-.stat-item .lbl{margin-top:4px;font-size:12px;color:var(--brand-text2);line-height:1.45}
+.stat-total{border-radius:16px;padding:18px 14px;text-align:center;border:1px solid var(--brand-line);background:linear-gradient(145deg,var(--brand-soft),var(--brand-soft2))}
+.stat-total .num{font-weight:800;color:var(--brand-ink);font-size:clamp(24px,7.5vw,30px);line-height:1.15;overflow-wrap:anywhere}
+.stat-total .lbl{margin-top:4px;font-size:12px;color:var(--brand-text2)}
+.stat-sub{margin-top:12px;padding-top:10px;border-top:1px dashed var(--brand-line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat-sub>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;position:relative}
+.stat-sub>div+div::before{content:'';position:absolute;left:-3px;top:50%;transform:translateY(-50%);height:28px;width:1px;background:var(--brand-line)}
+.stat-sub span{font-size:11px;color:var(--brand-text2);white-space:nowrap}
+.stat-sub b{font-size:15px;font-weight:800;color:var(--brand-ink);line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.stat-sub em{font-style:normal;font-size:10px;color:var(--brand-text2);white-space:nowrap}
 .collapse-wrap{margin-top:12px;background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:14px}
 .collapse-head{
   padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
@@ -256,12 +257,14 @@ button:active{opacity:.9;transform:scale(.995)}
       <div class="blood-type">血型：<b id="bloodType">未填写</b></div>
 
       <div class="stat-area">
-        <div class="stat-main">
-          <div class="stat-item"><div class="num" id="totalBlood">0</div><div class="lbl">全血总量（ml）</div></div>
-          <div class="stat-item"><div class="num" id="totalPlate">0</div><div class="lbl">血小板（治疗量）</div></div>
-        </div>
-        <div class="stat-extra">
-<div class="stat-item"><div class="num" id="totalEqMl">0</div><div class="lbl" id="totalEqLbl">总等效献血（ml）</div></div>
+        <div class="stat-total">
+          <div class="num" id="totalEqMl">0</div>
+          <div class="lbl" id="totalEqLbl">总等效献血（ml）</div>
+          <div class="stat-sub">
+            <div><span>全血</span><b id="totalBlood">0</b><em>ml</em></div>
+            <div><span>血小板</span><b id="totalPlate">0</b><em>治疗量</em></div>
+            <div><span>献血次数</span><b id="totalCount">0</b><em>次</em></div>
+          </div>
         </div>
       </div>
 
@@ -805,8 +808,10 @@ if(!byStation[place]) byStation[place] = { count: 0, blood: 0, plate: 0, eqMl: 0
 /* 评奖口径＝等效献血量（ml）：门槛 4000 / 6000 / 8000 ml，登记一次金奖扣 8000 ml */
 const awardMl = Math.max(0, round2(totalEqMl - goldCnt * CONFIG.award.gold.deductMl));
 
+  const totalCount = state.records.length;
+
   return {
-    totalBlood, totalPlate, rawTimes, totalEqMl, byStation, byYear,
+    totalBlood, totalPlate, rawTimes, totalCount, totalEqMl, byStation, byYear,
     firstDate, lastRec, goldCnt, awardMl, oldTimes, oldEqMl
   };
 }
@@ -1343,6 +1348,7 @@ function renderHome(){
   $('totalPlate').innerText = fmtNum(s.totalPlate);
   $('totalEqMl').innerText = fmtNum(s.totalEqMl);
   $('totalEqLbl').innerText = '总等效献血（ml）';
+  $('totalCount').innerText = fmtNum(s.totalCount);
   $('nextInfo').innerHTML = nextDonateHtml(s.lastRec);
 }
 
