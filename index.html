@@ -239,7 +239,8 @@ button:active{opacity:.9;transform:scale(.995)}
 .lv-copper{color:#8a4b1f}.lv-silver{color:#55606d}.lv-gold{color:#8a5a00}.lv-lifetime{color:#6b21a8}
 .empty{text-align:center;padding:30px 0;color:var(--brand-text3);font-size:var(--fs-3)}
 /* 荣誉页的空态贴着左边缘，跟区块标题一条线 */
-#pendingList .empty,#awardList .empty{text-align:left;padding:12px 0}
+#pendingList .empty{text-align:left;padding:6px 0 10px}
+#awardList .empty{text-align:left;padding:10px 0}
 .tip-box{
   font-size:var(--fs-3);color:var(--brand-text2);line-height:1.6;background:var(--brand-soft);
   border:1px solid var(--brand-line);border-radius:10px;padding:8px 10px;margin-bottom:12px;
@@ -799,7 +800,7 @@ var dark = pref === 'dark' ? true : pref === 'light' ? false
     <div class="section-title" style="margin-top:6px">待登记批次</div>
     <div id="pendingList"></div>
 
-    <div class="section-title rule-title" id="allToggle" style="margin:16px 0 6px">已截止但未达门槛的批次<span class="chev">›</span></div>
+    <div class="section-title rule-title" id="allToggle" style="margin:14px 0 6px">已截止但未达门槛的批次<span class="chev">›</span></div>
 <div id="allBatches" style="display:none"></div>
 
     <div class="section-title">已登记荣誉</div>
