@@ -4,130 +4,232 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#c8161d">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="blood-honor">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4C16 4 7 14 7 20a9 9 0 0 0 18 0c0-6-9-16-9-16z' fill='%23c8161d'/%3E%3Cpath d='M12.5 19.5a3.6 3.6 0 0 0 3 5.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>blood-honor · 献血记录与荣誉</title>
 <style>
 /* ===================== 1. 基础与主题变量 ===================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#f4bcb8}
 :root{
-  --danger:#c62828;--danger-2:#a51f1f;--danger-bg:#fdecec;--danger-line:rgba(198,40,40,.34);--danger-soft:#fffafa;
+  /* 字号：只有 6 级，正文 13.5，逐级 ±1.5~3 */
+  --fs-1:11.5px;      /* 标签、角标、极小注释 */
+  --fs-2:12.5px;      /* 说明、meta、提示 */
+  --fs-3:13.5px;      /* 正文、表单、按钮、列表 */
+  --fs-4:15px;        /* 条目名、记录日期、区块标题 */
+  --fs-5:18px;        /* 弹窗标题、血型胶囊 */
+  --fs-name:22px;     /* 首页昵称 */
+  --fs-num:clamp(21px,6vw,25px);   /* 首页主数字 */
+  --fs-num-lg:clamp(24px,7vw,29px);/* 高屏放大版主数字 */
+  --fs-num2:16px;     /* 首页副数字 */
+  --fs-icon:16px;     /* 箭头等图标字形，不算正文字号 */
+  /* 字重：只有常规与加粗两种 */
+  --fw-thin:400;
+  --fw-bold:700;
+}
+:root{
+  --danger:#c62828;--danger-2:#a51f1f;--danger-line:rgba(198,40,40,.34);--danger-soft:#fffafa;
   --ink:#2b2b2b;
+  /* 卡片/输入框这些“纸面”统一走变量，深色模式只改变量就能整体翻过来 */
+  --surface:#fff;--card-edge:rgba(255,255,255,.55);
 }
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
   background:radial-gradient(circle at top,#fff6f5 0%,#ffe3e1 45%,#f4bcb8 100%);
-  background-attachment:fixed;color:#3b3328;min-height:100vh;padding:16px;
-  --brand-ink:#9e1015;--brand-ink2:#b5302f;--brand-card1:#e0373d;--brand-card2:#c8161d;--brand-card3:#9e1015;
+color:#3b3328;min-height:100vh;padding:14px 16px 16px;
+  --brand-ink:#9e1015;--brand-ink2:#b5302f;--brand-card2:#c8161d;--brand-card3:#9e1015;
 --brand-fill1:#e23b32;--brand-fill2:#b3141b;--brand-name:#ffe9a8;--brand-sub:#ffd9a0;
   --brand-line:#f6d5d2;--brand-line2:#eebcb7;--brand-text2:#a5322f;--brand-text3:#b3554f;
-  --brand-soft:#fdf1ef;--brand-soft2:#fde3e0;--brand-cardbg:#fffdfc;--brand-shadow:rgba(200,22,29,.24);
+  --brand-soft:#fdf1ef;--brand-cardbg:#fffdfc;--brand-shadow:rgba(200,22,29,.24);
 }
-body.theme-copper{
+body.theme-copper,html.th-copper body{
   background:radial-gradient(circle at top,#fffaf4 0%,#f3e2d0 45%,#dcb489 100%);
-  --brand-ink:#7a4a18;--brand-ink2:#9a6a33;--brand-card1:#fdf3e8;--brand-card2:#eccda9;--brand-card3:#cf9a63;
+  --brand-ink:#7a4a18;--brand-ink2:#9a6a33;--brand-card2:#eccda9;--brand-card3:#cf9a63;
   --brand-fill1:#d9a05c;--brand-fill2:#a9642b;--brand-name:#7a4a18;--brand-sub:#8a5a25;
   --brand-line:#eedfcc;--brand-line2:#ddc1a1;--brand-text2:#8a5a25;--brand-text3:#a0743f;
-  --brand-soft:#fbf3e9;--brand-soft2:#f7e7d4;--brand-cardbg:#fffdfa;--brand-shadow:rgba(169,100,43,.26);
+  --brand-soft:#fbf3e9;--brand-cardbg:#fffdfa;--brand-shadow:rgba(169,100,43,.26);
 }
-body.theme-silver{
+body.theme-silver,html.th-silver body{
   background:radial-gradient(circle at top,#fafcfe 0%,#e8edf2 45%,#ccd4dd 100%);
-  --brand-ink:#46525f;--brand-ink2:#6f7c8a;--brand-card1:#fafcfd;--brand-card2:#e6ecf2;--brand-card3:#c9d2dc;
-  --brand-fill1:#c2ccd8;--brand-fill2:#8794a2;--brand-name:#3c4753;--brand-sub:#63707e;
+  --brand-ink:#46525f;--brand-ink2:#6f7c8a;--brand-card2:#e6ecf2;--brand-card3:#c9d2dc;
+--brand-fill1:#c2ccd8;--brand-fill2:#8794a2;--brand-name:#3c4753;--brand-sub:#63707e;
 --brand-line:#e0e6ed;--brand-line2:#c7d1db;--brand-text2:#5a6674;--brand-text3:#7c8896;
-  --brand-soft:#f4f7fa;--brand-soft2:#e9eff5;--brand-cardbg:#fdfeff;--brand-shadow:rgba(90,110,130,.22);
+  --brand-soft:#f4f7fa;--brand-cardbg:#fdfeff;--brand-shadow:rgba(90,110,130,.22);
 }
-body.theme-gold{
+body.theme-gold,html.th-gold body{
   background:radial-gradient(circle at top,#fffdf0 0%,#ffeaa8 45%,#efc23d 100%);
-  --brand-ink:#6b4a08;--brand-ink2:#9a6f10;--brand-card1:#fffbe9;--brand-card2:#ffe9a8;--brand-card3:#f0c33c;
+  --brand-ink:#6b4a08;--brand-ink2:#9a6f10;--brand-card2:#ffe9a8;--brand-card3:#f0c33c;
   --brand-fill1:#ffd75e;--brand-fill2:#dfa000;--brand-name:#6b4a08;--brand-sub:#8a6520;
   --brand-line:#f1e3b7;--brand-line2:#e7d39b;--brand-text2:#8a6520;--brand-text3:#a07b33;
-  --brand-soft:#faf3df;--brand-soft2:#fff7d9;--brand-cardbg:#fffdf6;--brand-shadow:rgba(181,135,25,.26);
+  --brand-soft:#faf3df;--brand-cardbg:#fffdf6;--brand-shadow:rgba(181,135,25,.26);
 }
 
 /* ===================== 2. 首页 ===================== */
 .app{max-width:480px;margin:0 auto}
-.topbar{padding:8px 4px 12px}
-.topbar .title{font-size:20px;font-weight:700;color:var(--brand-ink);letter-spacing:1px}
 .honor-card{
-  background:linear-gradient(160deg,var(--brand-card1) 0%,var(--brand-card2) 45%,var(--brand-card3) 100%);
-border-radius:22px;padding:18px;position:relative;overflow:hidden;
-  box-shadow:0 20px 45px var(--brand-shadow),inset 0 0 0 1px rgba(255,255,255,.35);
+  background:linear-gradient(180deg,var(--brand-card2) 0%,var(--brand-card3) 100%);
+  background-size:100% 320px;background-repeat:no-repeat;background-color:var(--brand-card3);
+border-radius:20px;padding:15px;position:relative;overflow:hidden;
+  box-shadow:0 6px 14px var(--brand-shadow);
 }
-.honor-card::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 10% 10%,rgba(255,255,255,.45),transparent 25%),
-             radial-gradient(circle at 90% 0%,rgba(255,255,255,.35),transparent 30%);
-}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0}
 .honor-name{
-  margin:8px 0 0 -6px;font-size:26px;font-weight:800;color:var(--brand-name);letter-spacing:2px;
-  cursor:pointer;padding:4px 6px;border-radius:8px;width:fit-content;position:relative;
+  margin:0 0 0 -6px;font-size:var(--fs-name);font-weight:var(--fw-bold);color:var(--brand-name);letter-spacing:.5px;
+  cursor:pointer;padding:4px 6px;border-radius:8px;position:relative;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .honor-name:active{background:rgba(255,255,255,.4)}
-.honor-sub{margin-top:4px;font-size:13px;color:var(--brand-sub);line-height:1.6}
-.envelope{
-  background:var(--brand-cardbg);border-radius:18px;margin-top:16px;padding:16px;position:relative;
-  border:1px solid var(--brand-line);box-shadow:0 10px 24px rgba(121,91,23,.12);
+/* 纯英文或数字的昵称，中文字距会显得散，单独收紧 */
+.honor-name.is-latin{letter-spacing:.2px;font-size:calc(var(--fs-name) - 1px)}
+.honor-sub{margin-top:2px;font-size:var(--fs-3);color:var(--brand-sub);line-height:1.5}
+.envelope{margin-top:12px;position:relative}
+/* 血型：纯文字，不带底色，点它改基本信息 */
+.bt-line{display:flex;align-items:center;margin-top:5px;margin-left:-2px}
+.bt-chip{
+  display:inline-flex;align-items:center;cursor:pointer;font-family:inherit;
+  background:none;border:0;border-radius:6px;padding:0 2px;height:19px;min-height:0;
+font-size:var(--fs-4);color:var(--brand-sub);letter-spacing:.5px;
 }
-.envelope::before{
-  content:"";position:absolute;top:-1px;left:16px;right:16px;height:14px;
-background:linear-gradient(180deg,var(--brand-card3),var(--brand-card2));
-  clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);border-radius:10px 10px 0 0;
+.bt-chip.on{font-weight:var(--fw-bold);color:var(--brand-name);letter-spacing:.5px}
+.bt-chip:active{opacity:.55}
+.stat-area{margin-top:2px}
+.stat-total{
+  padding:14px 10px 12px;text-align:center;
+  background:var(--brand-cardbg);border:1px solid var(--card-edge);border-radius:14px;
+  box-shadow:0 3px 10px rgba(0,0,0,.05);
 }
-.blood-type{
-  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--brand-soft);
-  border:1px solid var(--brand-line);border-radius:12px;font-size:13px;color:var(--brand-text2);cursor:pointer;
-}
-.blood-type b{font-size:18px;color:var(--brand-ink)}
-.stat-area{margin-top:16px}
-.stat-total{border-radius:16px;padding:18px 14px;text-align:center;border:1px solid var(--brand-line);background:linear-gradient(145deg,var(--brand-soft),var(--brand-soft2))}
-.stat-total .num{font-weight:800;color:var(--brand-ink);font-size:clamp(24px,7.5vw,30px);line-height:1.15;overflow-wrap:anywhere}
-.stat-total .lbl{margin-top:4px;font-size:12px;color:var(--brand-text2)}
-.stat-sub{margin-top:12px;padding-top:10px;border-top:1px dashed var(--brand-line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.stat-sub>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;position:relative}
-.stat-sub>div+div::before{content:'';position:absolute;left:-3px;top:50%;transform:translateY(-50%);height:28px;width:1px;background:var(--brand-line)}
-.stat-sub span{font-size:11px;color:var(--brand-text2);white-space:nowrap}
-.stat-sub b{font-size:15px;font-weight:800;color:var(--brand-ink);line-height:1.2;max-width:100%;overflow-wrap:anywhere}
-.stat-sub em{font-style:normal;font-size:10px;color:var(--brand-text2);white-space:nowrap}
-.collapse-wrap{margin-top:12px;background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:14px}
-.collapse-head{
-  padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
-  font-size:13px;font-weight:700;color:var(--brand-ink);
-}
-.collapse-body{padding:0 14px 12px;display:none}
-.collapse-body.open{display:block}
-.rule-toggle{display:inline-block;margin-top:6px;font-size:12px;color:var(--brand-text3);cursor:pointer;padding:2px 0}
-.grid-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.stat-main>div{position:relative;min-width:0;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.stat-main>div+div::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--brand-line)}
+.stat-main .num{font-weight:var(--fw-bold);color:var(--brand-ink);font-size:var(--fs-num);line-height:1.2;
+  text-align:center;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:0}
+.stat-main .num .u{font-style:normal;font-size:.46em;font-weight:var(--fw-bold);color:var(--brand-text2);margin-left:.16em;letter-spacing:0}
+.stat-main .lbl{margin:0;font-size:var(--fs-2);color:var(--brand-text2)}
+.stat-sub{margin-top:12px;padding-top:11px;border-top:1px dashed var(--brand-line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.stat-sub>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;position:relative}
+.stat-sub .val{width:100%;text-align:center;white-space:nowrap;overflow:hidden;font-size:var(--fs-num2);line-height:1.25}
+.stat-sub>div+div::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:1px;background:var(--brand-line)}
+.stat-sub span{font-size:var(--fs-2);color:var(--brand-text2);white-space:nowrap}
+.stat-sub b{font-size:1em;font-weight:var(--fw-bold);color:var(--brand-ink);line-height:1.2;margin-right:3px}
+.stat-sub em{font-style:normal;font-size:.64em;color:var(--brand-text2);white-space:nowrap}
+.rule-toggle{display:inline-block;margin-top:6px;font-size:var(--fs-3);color:var(--brand-text3);cursor:pointer;padding:2px 0}
+.rule-toggle .chev{display:inline-block;font-size:var(--fs-icon);line-height:1;vertical-align:-2px;margin-left:2px;transition:transform .18s ease}
+.rule-toggle.open .chev{transform:rotate(90deg)}
+/* 荣誉页那个折叠标题跟其他区块标题同级，不再缩成灰色小字 */
+.section-title.rule-title{display:flex;align-items:center;gap:2px;cursor:pointer;user-select:none}
+.section-title.rule-title .chev{display:inline-block;font-size:var(--fs-icon);line-height:1;margin-left:2px;transition:transform .18s ease;color:var(--brand-text3);transform:rotate(90deg)}
+.section-title.rule-title.open .chev{transform:rotate(-90deg)}
+.grid-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .func-card{
-  background:var(--brand-cardbg);border-radius:16px;padding:14px;border:1px solid var(--brand-line);
-  box-shadow:0 8px 20px rgba(121,91,17,.1);cursor:pointer;transition:.15s;
+  background:var(--brand-cardbg);border-radius:14px;padding:11px 12px;border:1px solid var(--brand-line);
+  box-shadow:0 6px 16px rgba(121,91,17,.08);cursor:pointer;transition:.15s;position:relative;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:86px;
 }
-.func-card:active{transform:scale(.97)}
+.warn-dot{position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--danger);
+  box-shadow:0 0 0 2px var(--brand-cardbg)}
+.func-card:active{transform:scale(.985)}
 .func-card .icon{
-  width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-  font-size:20px;margin-bottom:10px;background:linear-gradient(145deg,var(--brand-card2),var(--brand-card3));color:var(--brand-ink);
+  width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-ink2);
 }
-.func-card .title{font-size:14px;font-weight:700;color:var(--brand-ink)}
-.func-card .desc{margin-top:4px;font-size:12px;color:var(--brand-text2);line-height:1.5}
+.func-card .icon svg{width:18px;height:18px;display:block}
+.func-card .title{font-size:var(--fs-4);font-weight:var(--fw-bold);color:var(--brand-ink);line-height:1.25;white-space:nowrap}
+/* 右上角：备份、说明两个图标，无底色，直接融进红底 */
+.head-right{display:flex;align-items:center;gap:2px;flex:0 0 auto;margin-right:-3px}
+.icon-btn{
+  width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;flex:0 0 auto;
+  background:none;color:var(--brand-name);opacity:.85;
+  font-size:16px;font-weight:var(--fw-bold);line-height:1;
+}
+.icon-btn svg{width:19px;height:19px;display:block}
+.icon-btn:active{opacity:.6}
+
+/* 切深浅的那两帧先关掉过渡，整页一起变色，不会一半先变一半慢半拍 */
+html.no-fx,html.no-fx *,html.no-fx *::before,html.no-fx *::after{
+  transition:none!important;animation:none!important;
+}
+.func-card .title-row{display:flex;align-items:center;gap:3px;width:100%}
+.func-card .chev{flex:0 0 auto;margin-left:auto;font-size:14px;line-height:1;color:var(--brand-text3)}
+
+/* 下次献血时间：结论和依据都常驻在统计卡里，不做折叠 */
+.next-block{
+  margin-top:10px;padding:10px 6px 2px;border-top:1px dashed var(--brand-line);
+  text-align:left;font-size:var(--fs-3);color:var(--brand-text3);
+}
+.next-block .nr-label{white-space:nowrap;margin-bottom:2px;font-size:var(--fs-3);
+  font-weight:var(--fw-bold);color:var(--brand-text2)}
+.next-block .nr-label{margin-bottom:3px}
+.next-info{margin-top:6px;font-size:var(--fs-3);color:var(--brand-text2);line-height:1.75}
+/* 依据行只是颜色淡一档，不缩进、不加外边距，四行行距才一致 */
+.next-info .nx-sub{color:var(--brand-text3)}
+
+/* 大屏（≥740px 高）等比放大，避免下半屏整片留白 */
+@media (max-height:739px){
+  body{padding-bottom:12px}
+  .grid-cards{gap:8px}
+}
+@media (max-width:359px){
+  /* 320 宽时三个按钮挤成一列会把字拆成两行 */
+  .seg button{font-size:var(--fs-2);padding-left:4px;padding-right:4px}
+  #viewBatch .batch-btns button{font-size:var(--fs-2);padding-left:6px;padding-right:6px}
+  .mode-row button{font-size:var(--fs-2);padding-left:5px;padding-right:5px;white-space:nowrap}
+#batchText{font-size:var(--fs-2)}
+}
+@media (min-height:740px){
+  body{padding:28px 18px 24px}
+  /* 高屏：主信息靠上，两个入口贴底，空白只留一处，别上下都空 */
+  .app{min-height:calc(100vh - 52px);display:flex;flex-direction:column;justify-content:flex-start}
+  .honor-card{padding:20px;border-radius:22px}
+  .head-row{margin-top:8px}
+  .honor-name{font-size:calc(var(--fs-name) + 2px)}
+  .honor-sub{font-size:var(--fs-2);margin-top:4px}
+  .stat-total{padding:26px 4px 8px}
+  .stat-main .num{font-size:var(--fs-num-lg)}
+  .stat-main .lbl,.stat-sub span{font-size:var(--fs-3)}
+  .stat-sub{margin-top:20px;padding-top:18px}
+  .stat-sub .val{font-size:var(--fs-5)}
+  .next-block{padding:18px 4px 8px}
+  .grid-cards{gap:12px;margin-top:20px}
+  .func-card{min-height:112px;padding:15px 16px;gap:10px;justify-content:space-between}
+  .func-card .icon{width:40px;height:40px;border-radius:12px}
+  .func-card .icon svg{width:23px;height:23px}
+  .func-card .title{font-size:var(--fs-4)}
+}
 
 /* ===================== 3. 通用控件 ===================== */
 button,input,select,textarea{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",Arial,sans-serif;
-  font-size:14px;font-weight:400;letter-spacing:.2px;color:var(--ink);
+  font-size:var(--fs-3);font-weight:var(--fw-thin);letter-spacing:.2px;color:var(--ink);
 }
 button{
-  border:1px solid var(--brand-line);border-radius:12px;padding:0 12px;min-height:44px;background:#fff;
-  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--brand-line);border-radius:12px;padding:0 12px;min-height:44px;background:var(--surface);
+cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   transition:opacity .15s ease,transform .1s ease;
 }
 button:active{opacity:.9;transform:scale(.995)}
-.btn-primary,.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--brand-line)}
-.btn-primary:active,.btn-ghost:active{background:var(--brand-soft)}
-.btn-danger{background:linear-gradient(135deg,#e5433c,var(--danger));color:#fff;border:1px solid var(--danger)}
-.btn-outline-danger{background:#fff;color:var(--danger);border:1px solid var(--danger-line)}
-.btn-sm{padding:0 10px;font-size:12px;border-radius:8px;min-height:32px}
+/* 主操作：跟顶部那张主卡同一个底，一眼能认出“往前走” */
+.btn-primary{
+  background:var(--surface);
+  color:var(--brand-ink);border:1px solid var(--brand-line);font-weight:var(--fw-thin);
+}
+/* 次操作：白底描边，不抢主按钮 */
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--brand-line)}
+.btn-ghost:active{background:var(--brand-soft)}
+/* 弹窗底部只做收尾：一行灰字，不跟里面抢眼 */
+.btn-close{background:none;border:0;color:var(--brand-text3);font-size:var(--fs-3)}
+.btn-close:active{color:var(--brand-ink)}
+.btn-danger{background:var(--surface);color:var(--danger);border:1px solid var(--danger)}
+.btn-outline-danger{background:var(--surface);color:var(--danger);border:1px solid var(--danger-line)}
+/* 卡片里的小操作：比整行控件矮一档，不把卡片撑散 */
+.btn-sm{padding:0 11px;font-size:var(--fs-2);border-radius:10px;min-height:38px}
 .btn-block{width:100%}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:var(--fs-1);font-weight:var(--fw-bold);vertical-align:middle}
 .tag-full{background:#ffe4dc;color:#b1432c}
 .tag-plate{background:#dff0ff;color:#1f5fbf}
 .tag-copper{background:#f7e5d5;color:#8a4b1f;border:1px solid #e3bfa0}
@@ -135,15 +237,23 @@ button:active{opacity:.9;transform:scale(.995)}
 .tag-gold{background:#fff2c9;color:#8a5a00;border:1px solid #efd07a}
 .tag-lifetime{background:#f5e9ff;color:#6b21a8;border:1px solid #dcc4f2}
 .lv-copper{color:#8a4b1f}.lv-silver{color:#55606d}.lv-gold{color:#8a5a00}.lv-lifetime{color:#6b21a8}
-.empty{text-align:center;padding:30px 0;color:var(--brand-text3);font-size:13px}
+.empty{text-align:center;padding:30px 0;color:var(--brand-text3);font-size:var(--fs-3)}
+/* 荣誉页的空态贴着左边缘，跟区块标题一条线 */
+#pendingList .empty,#awardList .empty{text-align:left;padding:12px 0}
 .tip-box{
-  font-size:12px;color:var(--brand-text2);line-height:1.6;background:var(--brand-soft);
+  font-size:var(--fs-3);color:var(--brand-text2);line-height:1.6;background:var(--brand-soft);
   border:1px solid var(--brand-line);border-radius:10px;padding:8px 10px;margin-bottom:12px;
 }
-.muted{font-size:12px;color:var(--brand-text3);line-height:1.6}
-.ok-text{color:#166534;font-weight:600}
-.wait-text{color:#c2410c;font-weight:600}
-.warn-text{color:#c2410c;font-size:12px;margin:4px 0;white-space:pre-line;line-height:1.6}
+.muted{font-size:var(--fs-3);color:var(--brand-text3);line-height:1.6}
+.ok-text{color:#166534;font-weight:var(--fw-bold)}
+.wait-text{color:#c2410c;font-weight:var(--fw-bold)}
+.warn-text{color:#c2410c;font-size:var(--fs-3);margin:4px 0;white-space:pre-line;line-height:1.6}
+.warn-box{
+  font-size:var(--fs-3);color:#b91c1c;line-height:1.55;background:#fdf3f1;
+  border:1px solid #f2cfc9;border-radius:10px;
+  padding:8px 10px;margin:-4px 0 12px;
+}
+.warn-box b{font-weight:var(--fw-bold)}
 
 /* ===================== 4. 弹窗与表单 ===================== */
 .modal{
@@ -153,135 +263,395 @@ button:active{opacity:.9;transform:scale(.995)}
 .modal.show{display:flex}
 .modal-box{
   background:var(--brand-cardbg);border-radius:20px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto;
-  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px;border:1px solid var(--brand-line);
+-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px;border:1px solid var(--brand-line);
 }
-.modal-title{font-size:18px;font-weight:800;color:var(--brand-ink);margin-bottom:14px}
-.section-title{font-size:13px;font-weight:700;color:var(--brand-ink);margin:14px 0 6px}
+.modal-title{font-size:var(--fs-5);font-weight:var(--fw-bold);color:var(--brand-ink);margin-bottom:14px}
+/* 内容可能很长的弹窗：标题和底部按钮固定，只滑中间 */
+.modal-box.split{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.modal-box.split>.m-head{flex:0 0 auto;padding:18px 20px 0}
+.modal-box.split>.m-head .modal-title{margin-bottom:12px}
+.modal-box.split>.m-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 20px 14px}
+/* 内容还没到底时，底边淡出一点，提示下面还有 */
+.m-body.cut{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),rgba(0,0,0,0));
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),rgba(0,0,0,0))}
+.modal-box.split>.m-foot{flex:0 0 auto;margin:0;padding:10px 20px 14px;border-top:1px solid var(--brand-line);background:var(--brand-cardbg)}
+.modal-box.split>.m-foot button{width:100%}
+/* 删除是低频且危险的操作，做成灰色小字，不跟“保存”抢主按钮 */
+.del-link{
+  display:block;width:100%;margin-top:14px;padding:6px 0!important;min-height:32px!important;
+  background:none!important;border:none!important;color:var(--brand-text3)!important;
+  font-size:var(--fs-3)!important;font-weight:var(--fw-bold)!important;text-decoration:underline dotted;text-underline-offset:3px;
+}
+.del-link:active{color:var(--danger-2)!important}
+/* 删除按钮靠右，跟荣誉页那个同款 */
+/* 删除占一整行：跟保存 / 取消同高同圆角，红字红边，不缩成小犄角 */
+.form-del-row{display:flex;justify-content:center;margin-top:10px}
+.form-del-row>button{width:100%;min-height:44px;border-radius:12px;font-size:var(--fs-3)}
+/* 导入页：“填入示例”是一行文字链接，不跟主按钮抢位置 */
+/* 四个操作等宽两列，文字不被挤成两行 */
+.batch-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.batch-btns button{width:100%;white-space:nowrap}
+.mode-row{display:flex;gap:8px}
+.mode-opt{
+  flex:1;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--brand-line);
+  background:var(--surface);display:flex;align-items:center;justify-content:center;
+}
+.mode-opt b{font-size:var(--fs-3);font-weight:var(--fw-thin);color:var(--ink);line-height:1.3}
+.mode-opt.active{background:var(--brand-soft);border-color:var(--brand-line);font-weight:var(--fw-bold);color:var(--ink)}
+.mode-opt.active b{color:var(--brand-ink)}
+
+
+.text-link{
+  background:none!important;border:none!important;padding:2px 0!important;min-height:26px!important;
+  color:var(--brand-ink)!important;font-size:var(--fs-3)!important;font-weight:var(--fw-bold)!important;
+  text-decoration:underline dotted;text-underline-offset:3px;flex:0 0 auto;
+}
+.section-title{font-size:var(--fs-3);font-weight:var(--fw-bold);color:var(--brand-ink);margin:16px 0 8px}
 .form-row{margin-bottom:12px}
-.form-row label{display:block;font-size:13px;color:var(--brand-text2);margin-bottom:6px}
+.form-row label{display:block;font-size:var(--fs-3);color:var(--brand-text2);margin-bottom:6px}
 .form-row input,.form-row select,.form-row textarea{
   width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--brand-line);
-  background:#fff;color:var(--ink);
+  background:var(--surface);color:var(--ink);min-height:44px;
 }
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus,
+.search-input:focus{border-color:var(--brand-ink2);box-shadow:0 0 0 3px var(--brand-soft);outline:none}
 .form-row textarea{min-height:120px;line-height:1.6;resize:vertical}
 .form-row textarea[readonly]{background:var(--brand-soft)}
+/* 日期按 yyyy-mm-dd 显示，点开还是系统的日历 */
+.date-field{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:44px;padding:11px 12px;border-radius:12px;border:1px solid var(--brand-line);
+  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.4;cursor:pointer;
+  user-select:none;-webkit-user-select:none}
+.date-field:active{background:var(--brand-soft)}
+.date-field svg{width:16px;height:16px;flex:0 0 auto;color:var(--brand-text3)}
+.date-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
 .modal-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .modal-actions>button{flex:1;min-width:100px}
-.seg{display:flex;gap:6px;margin-bottom:14px}
-.seg button{flex:1;min-height:44px;border:1px solid var(--brand-line);background:#fff;color:var(--ink)}
-.seg button.active{background:var(--brand-soft);border-color:var(--brand-line2)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;min-height:44px;border:1px solid var(--brand-line);background:var(--surface);color:var(--ink)}
+.seg button.active{background:var(--brand-soft);border-color:var(--brand-line);font-weight:var(--fw-bold);color:var(--ink)}
 .dialog-box{max-width:380px}
-.dialog-msg{font-size:14px;color:#3b3328;line-height:1.75;max-height:52vh;overflow-y:auto}
+.dialog-msg{font-size:var(--fs-3);color:#3b3328;line-height:1.75;max-height:52vh;overflow-y:auto}
 .dialog-box .modal-actions{margin-top:18px}
-.dialog-box #dialogOk{background:var(--brand-ink);color:#fff;border:1px solid var(--brand-ink)}
-.dialog-box #dialogOk.danger{background:linear-gradient(135deg,#e5433c,var(--danger));border-color:var(--danger)}
-.help-text{font-size:13px;color:var(--brand-text2);line-height:1.75}
-.help-text .help-sec{margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--brand-line)}
-.help-text .help-sec:last-child{border-bottom:none;margin-bottom:0}
-.help-text .help-title{font-weight:700;color:var(--brand-ink);margin-bottom:4px}
+.dialog-box #dialogOk{background:var(--surface);color:var(--brand-ink);border:1px solid var(--brand-line)}
+.dialog-box #dialogOk.danger{background:var(--surface);border-color:var(--danger);color:var(--danger)}
+.help-text{font-size:var(--fs-3);color:var(--brand-text2);line-height:1.75}
+.help-lead{font-size:var(--fs-1);color:var(--brand-text3);margin-bottom:2px}
+.help-text .help-group{
+  font-size:var(--fs-3);font-weight:var(--fw-bold);color:var(--brand-ink);
+  margin:16px 0 6px;padding-bottom:5px;border-bottom:1px dashed var(--brand-line);
+}
+.help-text .help-group:first-child{margin-top:2px}
 .help-text .help-item{margin-left:2px}
 
 /* ===================== 5. 列表 ===================== */
-.search-input{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--brand-line);background:#fff;padding:0 12px;margin-bottom:8px;color:var(--ink)}
-.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.filter-bar select{
-  flex:1;min-width:88px;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--brand-line);
-  background:#fff;-webkit-appearance:none;appearance:none;
+.search-input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--brand-line);background:var(--surface);padding:0 12px;margin-bottom:0;color:var(--ink)}
+.rec-actions{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rec-actions>button{min-height:44px;font-size:var(--fs-3)}
+/* 「导入」和「筛选」同宽，两行右边缘才对得齐 */
+.rec-actions>#btnBatch,.filter-top>#btnFilterToggle{min-width:72px}
+.filter-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.filter-top>input{flex:1;min-width:0}
+.filter-top>button{min-height:44px;flex:0 0 auto;font-size:var(--fs-3);padding:0 10px;min-width:70px;justify-content:center}
+.filter-top>button.on{background:var(--brand-soft);color:var(--brand-ink);font-weight:var(--fw-bold)}
+/* 这一行文字会从“筛选”变成“筛选 2”，按下去别缩放、宽度别跟着变，避免整行抖 */
+.filter-top>button:active{transform:none;opacity:.92}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip-row:empty{display:none;margin:0}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:999px;
+  background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-ink);
+  font-size:var(--fs-1);font-weight:var(--fw-bold);white-space:nowrap;
 }
-.record-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 0;border-bottom:1px dashed var(--brand-line)}
+.chip b{font-weight:var(--fw-bold)}
+.chip .x{font-size:var(--fs-3);line-height:1;color:var(--brand-text2);margin-left:2px}
+.org-item.drillable{cursor:pointer;transition:.15s}
+.org-item.drillable:active{background:var(--brand-soft)}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#filterBar{
+  overflow:hidden;max-height:0;opacity:0;margin-bottom:0;
+  transition:max-height .2s ease,opacity .16s ease,margin-bottom .2s ease;
+}
+#filterBar.open{max-height:140px;opacity:1;margin-bottom:10px}
+/* 三个下拉仍并排一行：放不下时末尾显示省略号，不再把字切成半个 */
+#filterBar .muted{flex:1 1 100%;margin:0}
+/* 血站名最长，多分一点宽度；年份只有“2026 年”，够用就行 */
+#filterBar{gap:6px}
+#filterStation{flex:1.5}
+#filterYear{flex:.95}
+#filterType{flex:.95}
+.filter-bar select{
+  flex:1;min-width:0;min-height:44px;padding:0 20px 0 8px;border-radius:12px;border:1px solid var(--brand-line);
+  font-size:var(--fs-3);
+  background-color:var(--surface);
+  /* 原生箭头在窄框里会被裁掉，改成自己画的 */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8 9.5 4.5' fill='none' stroke='%238c8069' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 5px center;background-size:11px 11px;
+  -webkit-appearance:none;appearance:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.record-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px dashed var(--brand-line);cursor:pointer}
 .record-item:last-child{border-bottom:none}
-.record-date{font-weight:700;font-size:15px;color:var(--brand-ink)}
-.record-meta{font-size:12px;color:var(--brand-text2);margin-top:4px}
-.record-ops{display:flex;gap:6px;flex-shrink:0}
-.org-item{background:var(--brand-cardbg);border:1px solid var(--brand-line);border-radius:12px;padding:12px;margin-bottom:8px}
-.org-item:last-child{margin-bottom:0}
-.org-name{font-size:14px;font-weight:700;color:var(--brand-ink);margin-bottom:6px}
-.org-row{font-size:12px;color:var(--brand-text2);line-height:1.7}
-.award-item{padding:8px 0;border-bottom:1px dashed var(--brand-line);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.6}
+.record-item:active{background:var(--brand-soft)}
+.record-date{font-weight:var(--fw-thin);font-size:var(--fs-3);color:var(--ink)}
+.record-meta{font-size:var(--fs-3);color:var(--ink);margin-top:4px;display:flex;flex-wrap:wrap;column-gap:0}
+.record-meta .p:not(:last-child)::after{content:"·";margin:0 4px}
+.record-meta .p{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rec-chev{flex:0 0 auto;font-size:var(--fs-icon);line-height:1;color:var(--brand-text3)}
+/* 按血站、按年度跟明细一样都是列表，就用同一种行，不再套一层卡片 */
+.org-item{position:relative;padding:12px 24px 12px 0;border-bottom:1px dashed var(--brand-line);background:none}
+.org-chev{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:var(--fs-icon);color:var(--brand-text3);line-height:1}
+.org-item.drillable{cursor:pointer}
+.org-item:last-child{border-bottom:none}
+/* 条目固定三行：名称 / 献血 N 次 | 全血 … | 血小板 … / 合计 … */
+.org-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.org-top .org-name{flex:1;min-width:0;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 总数一行：左边次数、右边合计，两端对齐；下一行才是全血/血小板分项 */
+.org-sum{display:flex;align-items:baseline;flex-wrap:wrap;gap:0;font-size:var(--fs-3);line-height:1.6;margin-top:3px;color:var(--brand-text2)}
+.org-sum .s1,.org-sum .s2{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 合计是结论，和分项同色同字号，靠“合计”两个字区分，不靠变淡 */
+.org-sum .s1::after{content:"·";margin:0 4px}
+.org-meta{font-size:var(--fs-3);color:var(--ink);line-height:1.6;margin-top:3px;display:flex;flex-wrap:wrap;column-gap:0}
+/* 窄屏换行时别把“治疗量”拆成一行孤字 */
+.nw{white-space:nowrap}
+.org-meta .nw{white-space:nowrap}
+/* 窄屏换行时把竖线放在下一段开头，避免行尾挂一根“|” */
+/* 三段并列，窄屏只在段与段之间换行；单段超宽用省略号，不允许冲出卡片 */
+.org-meta .p{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.org-meta .p:not(:last-child)::after{content:"·";margin:0 4px}
+.org-bar{height:4px;border-radius:2px;background:var(--brand-line);margin-top:8px;overflow:hidden}
+.org-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--brand-fill1),var(--brand-fill2))}
+.org-name{font-size:var(--fs-3);font-weight:var(--fw-thin);color:var(--ink);margin-bottom:4px;padding-right:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 血站名很长时只压名字，奖章不能被挤没 */
+.org-name.has-tag{display:flex;align-items:center;gap:6px;overflow:visible}
+.org-name.has-tag .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-name.has-tag .tag{flex:0 0 auto}
+.award-ops{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.award-item{display:flex;align-items:center;gap:8px;position:relative;padding:12px 22px 12px 0;
+border-bottom:1px dashed var(--brand-line);font-size:var(--fs-3);line-height:1.6;cursor:pointer}
+.award-item .chev{position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  color:var(--brand-text3);font-size:var(--fs-4);line-height:1}
+.award-main{flex:1;min-width:0}
+.award-head{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.award-head b{font-weight:var(--fw-thin)}
+.award-main .muted{font-size:var(--fs-3)}
+.award-note{font-size:var(--fs-1);line-height:1.45;color:#b91c1c;margin-top:2px;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
 .award-item:last-child{border-bottom:none}
-.miss-item{padding:10px 8px;border-bottom:1px dashed var(--brand-line);font-size:12px;line-height:1.65}
+.miss-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--brand-line);font-size:var(--fs-3);line-height:1.65}
+.miss-body{flex:1;min-width:0}
+/* 卡片右侧是操作位，跟左边的内容垂直居中 */
+.miss-foot{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+/* 窄屏放不下时，卡片里的操作换到下一行靠右，正文占满整行，不把数字拆成孤行 */
+@media (max-width:344px){
+  .miss-item{flex-wrap:wrap}
+.miss-item>.miss-foot{width:100%;justify-content:flex-end;margin-top:6px}
+}
+/* 编辑页里的只读信息行 */
+.ro-line{display:flex;align-items:center;min-height:22px;font-size:var(--fs-3);color:var(--ink);line-height:1.5}
 .miss-item:last-child{border-bottom:none}
 .miss-item.dim{opacity:.55}
-.miss-head{font-weight:700;font-size:13px;color:var(--brand-ink);margin-bottom:3px}
-.batch-item{padding:8px 0;border-bottom:1px dashed var(--brand-line);font-size:12px;line-height:1.6;color:#3b3328}
+/* 未达门槛的已截止批次：批次一行、量一行、差额一行，不并排挤 */
+.rule-item{padding:11px 0;border-bottom:1px dashed var(--brand-line);font-size:var(--fs-3);line-height:1.65;color:var(--brand-text2)}
+.rule-item:last-child{border-bottom:none}
+.rule-head{display:flex;align-items:baseline;gap:6px;margin-bottom:1px}
+.rule-head b{font-size:inherit;font-weight:var(--fw-thin);color:inherit;white-space:nowrap}
+.rule-head>span{white-space:nowrap}
+.rule-head>span:last-child{margin-left:auto}
+.miss-head{font-weight:var(--fw-thin);font-size:var(--fs-3);color:var(--ink);margin-bottom:3px}
+.batch-item{padding:8px 0;border-bottom:1px dashed var(--brand-line);font-size:var(--fs-3);line-height:1.6;color:#3b3328}
 .batch-item:last-child{border-bottom:none}
-.batch-badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.batch-badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:var(--fs-1);font-weight:var(--fw-bold);margin-left:6px;vertical-align:middle}
 .batch-ok{background:#dcfce7;color:#166534}
 .batch-dup{background:#fef3c7;color:#92400e}
 .batch-err{background:#fee2e2;color:#b91c1c}
-.batch-fix-auto{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;background:#e7f4e9;color:#166534;border:1px solid #b7ddc0;margin:0 6px 0 0;vertical-align:middle}
+.batch-fix-auto{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--fs-1);background:#e7f4e9;color:#166534;border:1px solid #b7ddc0;margin:0 6px 0 0;vertical-align:middle}
 .batch-fix{
   margin-left:6px;padding:2px 8px!important;min-height:22px!important;border-radius:999px!important;
-  border:1px solid var(--brand-line)!important;background:#fff!important;color:#2b2b2b!important;font-size:11px!important;
-}
-.json-preview{
-  font-size:11px;color:var(--brand-text3);background:var(--brand-soft);border:1px solid var(--brand-line);
-  border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.6;word-break:break-all;
+border:1px solid var(--brand-line)!important;background:var(--surface)!important;color:#2b2b2b!important;font-size:var(--fs-1)!important;
 }
 
 /* ===================== 6. Toast / 撤销条 ===================== */
 .toast{
-  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);
-  background:rgba(59,51,40,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
-  line-height:1.45;max-width:86vw;text-align:center;z-index:90;opacity:0;pointer-events:none;
+  position:fixed;left:14px;right:14px;bottom:28px;transform:translateY(16px);
+  background:rgba(59,51,40,.92);color:#fff;padding:10px 14px;border-radius:14px;font-size:var(--fs-3);font-weight:var(--fw-bold);
+  line-height:1.55;text-align:center;z-index:90;opacity:0;pointer-events:none;
   transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.2);
 }
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.above-undo{bottom:120px}
 .toast.success{background:#166534}
 .toast.warn{background:#c2410c}
 .toast.error{background:var(--danger-2)}
 .undo-bar{
-  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);
-  background:rgba(59,51,40,.95);color:#fff;border-radius:14px;padding:9px 12px 9px 14px;
-  display:flex;align-items:center;gap:14px;max-width:92vw;font-size:13px;z-index:95;opacity:0;
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);width:max-content;
+background:rgba(59,51,40,.95);color:#fff;border-radius:14px;padding:9px 12px 9px 14px;
+  display:flex;align-items:center;gap:14px;max-width:92vw;font-size:var(--fs-3);z-index:95;opacity:0;
   pointer-events:none;transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.22);
 }
 .undo-bar.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .undo-bar span{flex:1;min-width:0;line-height:1.45}
 .undo-bar button{
-  background:none!important;border:none!important;color:#ffd76a!important;font-size:13px!important;
+  background:none!important;border:none!important;color:#ffd76a!important;font-size:var(--fs-3)!important;
   min-height:auto!important;padding:4px 2px!important;text-decoration:underline;flex-shrink:0;
 }
+
+/* ===================== 7. 深色模式 ===================== */
+/* 开不开由 <html data-dark> 决定：默认跟随系统，首页那个按钮可以手动指定 */
+html[data-dark="1"]{background:#0c0b0a}
+html[data-dark="1"] body{
+  background:linear-gradient(180deg,#211d1a 0%,#151210 46%,#0c0b0a 100%);
+  color:#e9e3db;
+  --ink:#e9e3db;
+  --danger:#e0554f;--danger-2:#ef6b64;
+  --danger-line:rgba(224,85,79,.42);--danger-soft:#241b19;
+  --surface:#1d1a18;--card-edge:rgba(255,255,255,.07);
+  --brand-ink:#ff9088;--brand-ink2:#e8a49c;--brand-card2:#6a0e12;--brand-card3:#38070a;
+  --brand-fill1:#c8161d;--brand-fill2:#8e1015;
+  --brand-name:#ffe1a6;--brand-sub:#e9bfa9;
+  --brand-line:#372f2b;--brand-line2:#4b413b;
+  --brand-text2:#ded3c8;--brand-text3:#a2988e;
+  --brand-soft:#241f1d;--brand-cardbg:#1d1a18;--brand-shadow:rgba(0,0,0,.6);
+}
+html[data-dark="1"] body.theme-copper,
+html[data-dark="1"].th-copper body{
+  background:linear-gradient(180deg,#241c15 0%,#171310 46%,#0d0b09 100%);
+  --brand-card2:#5c3a1b;--brand-card3:#33200f;--brand-fill1:#c08b4c;--brand-fill2:#8a5424;
+  --brand-ink:#eec296;--brand-ink2:#d3a06b;--brand-name:#ffdfae;--brand-sub:#e4bd93;
+--brand-text2:#e3d4c2;--brand-text3:#a89b8c;
+  --brand-cardbg:#1d1a18;--brand-soft:#241f1d;--brand-line:#372f2b;--brand-line2:#4b413b;
+  --surface:#1d1a18;--card-edge:rgba(255,255,255,.07);--brand-shadow:rgba(0,0,0,.6);
+}
+html[data-dark="1"] body.theme-silver,
+html[data-dark="1"].th-silver body{
+  background:linear-gradient(180deg,#1c2126 0%,#14181c 46%,#0b0d0f 100%);
+  --brand-card2:#333c46;--brand-card3:#1a2026;--brand-fill1:#94a2b0;--brand-fill2:#5c6874;
+  --brand-ink:#ccd6e0;--brand-ink2:#aab6c2;--brand-name:#dfe7ee;--brand-sub:#b4c1cd;
+  --brand-text2:#d6dce2;--brand-text3:#9ba5af;
+  --brand-cardbg:#1b1f23;--brand-soft:#23282e;--brand-line:#333a41;--brand-line2:#434c55;
+  --surface:#1b1f23;--card-edge:rgba(255,255,255,.07);--brand-shadow:rgba(0,0,0,.6);
+}
+html[data-dark="1"] body.theme-gold,
+html[data-dark="1"].th-gold body{
+  background:linear-gradient(180deg,#221c0c 0%,#16120a 46%,#0d0a06 100%);
+  --brand-card2:#5c470f;--brand-card3:#332707;--brand-fill1:#dfa000;--brand-fill2:#a87a06;
+--brand-ink:#f2cf7e;--brand-ink2:#d8b45f;--brand-name:#ffea9f;--brand-sub:#e7c987;
+  --brand-text2:#e6ddc4;--brand-text3:#a99d83;
+  --brand-cardbg:#1e1a12;--brand-soft:#262014;--brand-line:#3a3222;--brand-line2:#4d432d;
+  --surface:#1e1a12;--card-edge:rgba(255,255,255,.07);--brand-shadow:rgba(0,0,0,.6);
+}
+html[data-dark="1"] .stat-total{box-shadow:0 3px 10px rgba(0,0,0,.4)}
+html[data-dark="1"] .func-card{box-shadow:0 6px 16px rgba(0,0,0,.4)}
+html[data-dark="1"] .tag-full{background:#3a211a;color:#ffb49c}
+html[data-dark="1"] .tag-plate{background:#16273b;color:#8ec5ff}
+html[data-dark="1"] .tag-copper{background:#33241a;color:#eab98b;border-color:#4e3726}
+html[data-dark="1"] .tag-silver{background:#262c33;color:#c3cdd7;border-color:#3c4650}
+html[data-dark="1"] .tag-gold{background:#332b12;color:#f3d78c;border-color:#4e411d}
+html[data-dark="1"] .tag-lifetime{background:#2a2036;color:#d5b2f6;border-color:#403052}
+html[data-dark="1"] .lv-copper{color:#eab98b}
+html[data-dark="1"] .lv-silver{color:#c3cdd7}
+html[data-dark="1"] .lv-gold{color:#f3d78c}
+html[data-dark="1"] .lv-lifetime{color:#d5b2f6}
+html[data-dark="1"] .ok-text{color:#7fd6a0}
+html[data-dark="1"] .wait-text,
+html[data-dark="1"] .warn-text,
+html[data-dark="1"] .award-note{color:#ffab7a}
+html[data-dark="1"] .warn-box{background:#2a1918;border-color:#4a2b27;color:#ffada0}
+html[data-dark="1"] .dialog-msg,
+html[data-dark="1"] .batch-item{color:#e9e3db}
+html[data-dark="1"] .batch-ok{background:#16301f;color:#8fe0ac}
+html[data-dark="1"] .batch-dup{background:#332a10;color:#f2d18c}
+html[data-dark="1"] .batch-err{background:#361d1c;color:#ffada0}
+html[data-dark="1"] .batch-fix-auto{background:#1a2c20;color:#8fe0ac;border-color:#2e523c}
+html[data-dark="1"] .batch-fix{color:#e9e3db!important}
+html[data-dark="1"] .btn-danger{background:var(--surface);color:#ff8f86;border-color:var(--danger)}
+html[data-dark="1"] .seg button.active{background:#2b2522;border-color:var(--brand-line2)}
+html[data-dark="1"] .modal{background:rgba(0,0,0,.7)}
+html[data-dark="1"] .toast{background:rgba(30,26,23,.96)}
+html[data-dark="1"] .undo-bar{background:rgba(30,26,23,.97)}
+html[data-dark="1"] input::placeholder,
+html[data-dark="1"] textarea::placeholder{color:#7d736a}
+/* 下拉箭头本来按浅底画的，深色下换一支浅色的 */
+html[data-dark="1"] .filter-bar select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8 9.5 4.5' fill='none' stroke='%23a89c8e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 </style>
+<script>
+/* 首屏抢跑：在样式生效前就按本机数据定好等级底色和地址栏颜色，
+   否则金/银/铜会先闪一下默认红 */
+(function(){
+  try{
+    var raw = localStorage.getItem('bloodData');
+    if(!raw) return;
+    var d = JSON.parse(raw), eq = 0, rs = d.records || [];
+    for(var i = 0; i < rs.length; i++){
+      var r = rs[i], v = Number(r.val) || 0;
+      eq += r.type === 'full' ? v : v * (String(r.date || '') < '2010-01-01' ? 800 : 200);
+    }
+    var lv = eq >= 8000 ? 'gold' : eq >= 6000 ? 'silver' : eq >= 4000 ? 'copper' : '';
+    var pref = '';
+    try{ pref = localStorage.getItem('bloodTheme') || ''; }catch(e){}
+var dark = pref === 'dark' ? true : pref === 'light' ? false
+      : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if(dark) document.documentElement.dataset.dark = '1';
+    var cs = document.querySelector('meta[name="color-scheme"]');
+    if(cs) cs.setAttribute('content', dark ? 'dark' : 'light');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta){
+      var light = { gold: '#dfa000', silver: '#8794a2', copper: '#a9642b' };
+      var dim = { gold: '#17130a', silver: '#14181c', copper: '#1a140e' };
+      meta.setAttribute('content', (dark ? dim : light)[lv] || (dark ? '#141210' : '#c8161d'));
+    }
+    if(!lv) return;
+    document.documentElement.classList.add('th-' + lv);
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 
 <!-- ===================== 视图：首页 ===================== -->
 <div class="app">
-  <div class="topbar"><span class="title">blood-honor</span></div>
 
   <div class="honor-card">
-    <div class="honor-name" id="honorName">爱心献血者</div>
+    <div class="head-row">
+      <div class="honor-name" id="honorName">爱心献血者</div>
+      <div class="head-right">
+<button type="button" class="icon-btn" data-open="settings" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10.27 4.80 L10.71 1.53 L13.29 1.53 L13.73 4.80 L15.87 5.69 L18.50 3.69 L20.31 5.50 L18.31 8.13 L19.20 10.27 L22.47 10.71 L22.47 13.29 L19.20 13.73 L18.31 15.87 L20.31 18.50 L18.50 20.31 L15.87 18.31 L13.73 19.20 L13.29 22.47 L10.71 22.47 L10.27 19.20 L8.13 18.31 L5.50 20.31 L3.69 18.50 L5.69 15.87 L4.80 13.73 L1.53 13.29 L1.53 10.71 L4.80 10.27 L5.69 8.13 L3.69 5.50 L5.50 3.69 L8.13 5.69 Z"/><circle cx="12" cy="12" r="3.05"/></svg></button>
+      </div>
+    </div>
+    <div class="bt-line"><button type="button" class="bt-chip" id="btChip">血型</button></div>
     <div class="honor-sub" id="honorSub">从最早献血至今的荣誉累积</div>
     <div class="envelope">
-      <div class="blood-type">血型：<b id="bloodType">未填写</b></div>
-
-      <div class="stat-area">
+<div class="stat-area">
         <div class="stat-total">
-          <div class="num" id="totalEqMl">0</div>
-          <div class="lbl" id="totalEqLbl">总等效献血（ml）</div>
+          <div class="stat-main">
+            <div>
+              <div class="lbl">献血总次数</div>
+              <div class="num"><span id="totalCount">0</span><em class="u">次</em></div>
+</div>
+            <div>
+              <div class="lbl">献血总量</div>
+              <div class="num"><span id="totalEqMl">0</span><em class="u">ml</em></div>
+            </div>
+          </div>
           <div class="stat-sub">
-            <div><span>全血</span><b id="totalBlood">0</b><em>ml</em></div>
-            <div><span>血小板</span><b id="totalPlate">0</b><em>治疗量</em></div>
-            <div><span>献血次数</span><b id="totalCount">0</b><em>次</em></div>
+            <div><span>全血</span><div class="val"><b id="totalBlood">0</b><em>ml</em></div></div>
+            <div><span>血小板</span><div class="val"><b id="totalPlate">0</b><em>治疗量</em></div></div>
+          </div>
+          <div class="next-block">
+            <div class="nr-label">下次献血时间</div>
+            <div class="next-info" id="nextInfo"></div>
           </div>
         </div>
       </div>
-
-      <div class="collapse-wrap">
-        <div class="collapse-head" id="nextToggle">📅 下次献血间隔参考 <span>▶</span></div>
-        <div class="collapse-body" id="nextBody"><div id="nextInfo"></div></div>
-      </div>
-
     </div>
   </div>
 
   <div class="grid-cards">
-    <div class="func-card" data-open="records"><div class="icon">📋</div><div class="title">献血记录与统计</div><div class="desc">记录、按血站 / 年度统计、批量导入</div></div>
-<div class="func-card" data-open="awards"><div class="icon">🏅</div><div class="title">荣誉登记</div><div class="desc">按国奖批次登记，自动定等级</div></div>
-    <div class="func-card" data-open="data"><div class="icon">💾</div><div class="title">数据与备份</div><div class="desc">JSON 文件备份与恢复、CSV 导出</div></div>
-    <div class="func-card" data-open="help"><div class="icon">📖</div><div class="title">使用说明</div><div class="desc">评奖口径与操作指引</div></div>
-  </div>
+    <div class="func-card" data-open="records"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="M9 11h6M9 15h4"/></svg></div><div class="title-row"><div class="title">献血记录</div><span class="chev">›</span></div></div>
+<div class="func-card" data-open="awards"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5"/><path d="M9 4h6l-2.2 4.4h-1.6z"/><path d="M12 12.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg><i class="warn-dot" id="awardsDot" hidden></i></div><div class="title-row"><div class="title">荣誉与评奖</div><span class="chev">›</span></div></div>
+    <div class="func-card" data-open="data"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2v9.6"/><path d="M8.6 10.4 12 13.8l3.4-3.4"/><path d="M5 16.4v1.8a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-1.8"/></svg></div><div class="title-row"><div class="title">备份与恢复</div><span class="chev">›</span></div></div>
+    <div class="func-card" data-open="help"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.8 9.5a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.9-1.1 1.7v.3"/><path d="M12 16.4h.01"/></svg></div><div class="title-row"><div class="title">使用说明</div><span class="chev">›</span></div></div>
+</div>
+
 </div>
 
 <!-- ===================== 视图：基本信息 ===================== -->
@@ -302,7 +672,7 @@ button:active{opacity:.9;transform:scale(.995)}
       </select>
     </div>
     <div class="modal-actions">
-      <button class="btn-primary" id="profileSave">保存</button>
+<button class="btn-primary" id="profileSave">保存</button>
       <button class="btn-ghost" data-close="profileModal">取消</button>
     </div>
   </div>
@@ -310,190 +680,240 @@ button:active{opacity:.9;transform:scale(.995)}
 
 <!-- ===================== 视图：记录中心 ===================== -->
 <div class="modal" id="recordModal">
-  <div class="modal-box">
-    <div class="modal-title">献血记录与统计</div>
-
-    <div class="seg">
-      <button id="tabList" class="active">记录</button>
-      <button id="tabStation">按血站</button>
-      <button id="tabYear">按年度</button>
+  <div class="modal-box split">
+<div class="m-head">
+      <div class="modal-title" id="recTitle">献血记录</div>
+      <div class="seg">
+        <button id="tabList" class="active">明细</button>
+        <button id="tabStation">按血站</button>
+        <button id="tabYear">按年度</button>
+      </div>
     </div>
 
+    <div class="m-body" id="recBody">
     <div id="viewList">
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button class="btn-primary" style="flex:1" id="btnAddRec">新增记录</button>
-        <button class="btn-primary" style="flex:1" id="btnBatch">批量导入</button>
+      <div class="rec-actions">
+        <button class="btn-primary" style="flex:1" id="btnAddRec">＋ 新增记录</button>
+        <button class="btn-ghost" style="flex:0 0 auto" id="btnBatch">导入</button>
       </div>
-      <input id="filterKw" class="search-input" type="search" placeholder="搜索日期或血站，如 2021 / 市中心血站">
-<div class="filter-bar">
+      <div class="filter-top" id="filterTop">
+        <input id="filterKw" class="search-input" type="search" placeholder="搜索日期或血站">
+        <button class="btn-ghost" id="btnFilterToggle">筛选</button>
+      </div>
+      <div class="filter-bar" id="filterBar">
         <select id="filterStation"><option value="">全部血站</option></select>
         <select id="filterYear"><option value="">全部年份</option></select>
-        <select id="filterType">
+<select id="filterType">
           <option value="">全部类型</option>
-          <option value="full">全血</option>
+<option value="full">全血</option>
           <option value="plate">血小板</option>
         </select>
       </div>
-      <div id="recordSummary" class="muted" style="margin-bottom:8px"></div>
+      <div class="chip-row" id="filterChips"></div>
+      <div id="recordSummary" class="muted" style="margin-bottom:10px"></div>
       <div id="recordList"></div>
     </div>
 
     <div id="viewBatch" style="display:none">
       <div class="tip-box">
-        两种格式都支持：<br>
-        ① 一行一条：日期 + 类型 + 数量 + 血站；<br>
-        ② 按血站分组：先写血站名（可带“28次”），下面若干行只写日期 + 类型 + 数量，自动归属该血站。<br>
-        支持空格、逗号、制表符、CSV 与中文日期，也可直接选 .txt / .csv 文件。
+        <b>一行一条</b>，或先写血站名、其下几行自动归到该站；两种可以混着粘。也能直接选 .txt / .csv。
       </div>
       <div class="form-row">
-        <textarea id="batchText" placeholder="示例一：&#10;2016-10-29 全血 200ml 市中心血站&#10;2018/09/15 单采血小板 1.5 市中心血站&#10;&#10;示例二（按血站分组）：&#10;某市中心血站 28次&#10;2024-03-05 全血400ml&#10;2023-11-20 单采成分血2治疗量"></textarea>
+        <textarea id="batchText" placeholder="把记录粘贴到这里，一行一条"></textarea>
       </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <button class="btn-primary" style="flex:1" id="btnPreview">识别并预览</button>
-        <button class="btn-primary" style="flex:1" id="btnPickFile">选择 txt/csv</button>
-        <button class="btn-ghost btn-sm" id="btnClearBatch">清空</button>
+      <div class="batch-btns">
+        <button class="btn-primary" id="btnPreview">识别并预览</button>
+        <button class="btn-ghost" id="btnPickFile">选择 txt / csv</button>
+        <button class="btn-ghost" id="btnSample">填入示例</button>
+        <button class="btn-ghost" id="btnClearBatch">清空</button>
       </div>
       <input type="file" id="batchFile" accept=".txt,.csv" style="display:none">
       <div id="batchSummary" class="tip-box" style="display:none"></div>
-      <div id="batchList" style="margin-bottom:8px"></div>
+<div id="batchList" style="margin-bottom:8px"></div>
       <div id="batchActions" style="display:none">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--brand-text2);margin-bottom:10px;">
+        <label id="batchDupRow" style="display:flex;align-items:center;gap:6px;font-size:var(--fs-3);color:var(--brand-text2);margin-bottom:10px;">
           <input type="checkbox" id="batchDup" style="width:auto;margin:0">同时导入疑似重复记录
         </label>
         <div class="modal-actions" style="margin-top:8px">
           <button class="btn-primary" id="btnConfirmBatch">确认导入</button>
-          <button class="btn-ghost" data-tab="list">返回记录</button>
-</div>
+        </div>
       </div>
     </div>
 
-    <div id="viewStation" style="display:none"><div id="stationList"></div></div>
-
-    <div id="viewYear" style="display:none">
-      <div id="yearChart"></div>
-      <div id="yearList"></div>
+    <div id="viewStation" style="display:none">
+      <div class="muted" id="stationSum" style="margin-bottom:8px"></div>
+      <div id="stationList"></div>
     </div>
 
-    <div id="viewForm" style="display:none">
-      <div class="section-title" id="formTitle">新增献血记录</div>
-      <div class="form-row"><label>日期</label><input type="date" id="recDate"></div>
+    <div id="viewYear" style="display:none">
+      <div class="muted" id="yearSum" style="margin-bottom:8px"></div>
+      <div id="yearList"></div>
+    </div>
+<div id="viewForm" style="display:none">
+      <div class="form-row"><label>日期</label>
+        <div class="date-field" id="recDateShow" role="button" tabindex="0"></div>
+<input type="date" id="recDate" class="date-native">
+      </div>
       <div class="form-row">
         <label>类型</label>
         <select id="recType"><option value="full">全血</option><option value="plate">单采血小板</option></select>
       </div>
       <div class="form-row">
-        <label>数值（全血填 ml，血小板填治疗量，可填 1.5 等小数）</label>
-        <input type="number" id="recVal" min="0.1" step="0.1" inputmode="decimal">
+        <label id="recValLabel">数值（ml）</label>
+        <input type="number" id="recVal" min="0.1" step="0.1" inputmode="decimal" placeholder="如 400">
       </div>
       <div class="form-row">
-        <label>献血地点（选择已有或手动输入新血站）</label>
-        <select id="recStation"><option value="">-- 手动输入新血站 --</option></select>
+        <label>献血地点</label>
+        <select id="recStation"><option value="">＋ 新血站</option></select>
       </div>
-      <div class="form-row" id="stationNewRow" style="display:none"><input type="text" id="recStationNew" placeholder="手动输入血站名称" autocomplete="off"></div>
+      <div class="form-row" id="stationNewRow" style="display:none"><input type="text" id="recStationNew" placeholder="输入血站名称" autocomplete="off"></div>
 <div class="warn-text" id="recWarn"></div>
       <div class="modal-actions">
         <button class="btn-primary" id="btnSaveRec">保存</button>
-        <button class="btn-ghost" data-tab="list">取消</button>
+<button class="btn-ghost" data-tab="list">取消</button>
+      </div>
+      <div id="formDelRow" class="form-del-row" style="display:none">
+<button class="btn-outline-danger btn-sm" id="btnDelRec">删除</button>
       </div>
     </div>
 
-    <div class="modal-actions"><button class="btn-ghost" data-close="recordModal">关闭</button></div>
+    </div>
+
+    <div class="m-foot" id="recFooter">
+      <button class="btn-close" data-close="recordModal" id="footClose">关闭</button>
+      <button class="btn-close" data-tab="list" id="footBack" style="display:none">返回明细</button>
+    </div>
   </div>
 </div>
 
-<!-- ===================== 视图：荣誉登记 ===================== -->
+<!-- ===================== 视图：荣誉与评奖 ===================== -->
 <div class="modal" id="awardModal">
-  <div class="modal-box">
-    <div class="modal-title">无偿献血奉献奖登记</div>
+  <div class="modal-box split">
+    <div class="m-head"><div class="modal-title" id="awardTitle">荣誉与评奖</div></div>
+    <div class="m-body">
+    <div id="viewAwardList">
     <div class="tip-box" id="awardTip"></div>
-    <button class="btn-primary btn-block" id="btnRegNext" style="margin-bottom:10px">⚡ 登记最早漏填批次</button>
+    <div class="warn-box" id="awardWarn" style="display:none"></div>
+    <button class="btn-primary btn-block" id="btnRegNext" style="margin-bottom:10px">登记最早漏填批次</button>
 
-    <div class="section-title" style="margin-top:6px">待登记批次（等级按最高自动确定）</div>
+    <div class="section-title" style="margin-top:6px">待登记批次</div>
     <div id="pendingList"></div>
 
-    <div class="rule-toggle" id="allToggle" style="margin-bottom:4px">📋 已截止但未达门槛的批次 ▸</div>
-    <div id="allBatches" style="display:none"></div>
+    <div class="section-title rule-title" id="allToggle" style="margin:16px 0 6px">已截止但未达门槛的批次<span class="chev">›</span></div>
+<div id="allBatches" style="display:none"></div>
 
     <div class="section-title">已登记荣誉</div>
     <div id="awardList"></div>
-<div class="modal-actions"><button class="btn-ghost" data-close="awardModal">关闭</button></div>
+    </div>
+
+    <div id="viewAwardEdit" style="display:none">
+      <div class="form-row"><label>批次</label><div class="ro-line" id="aeBatch"></div></div>
+      <div class="form-row"><label>奖项</label><div class="ro-line" id="aeLevel"></div></div>
+      <div class="form-row" id="aeStationRow">
+        <label>申报血站</label>
+        <select id="aeStation"></select>
+      </div>
+      <div class="muted" id="aeHint" style="margin-top:-2px"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnSaveAward">保存</button>
+        <button class="btn-ghost" id="btnCancelAward">取消</button>
+      </div>
+      <div class="form-del-row" id="awardDelRow" style="display:none">
+        <button class="btn-outline-danger btn-sm" id="btnDelAward">删除</button>
+      </div>
+    </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn-close" id="btnAwardBack" style="display:none">返回荣誉与评奖</button>
+<button class="btn-close" data-close="awardModal" id="awardFootClose">关闭</button>
+    </div>
   </div>
 </div>
 
-<!-- ===================== 视图：数据与备份 ===================== -->
-<div class="modal" id="dataModal">
-  <div class="modal-box">
-    <div class="modal-title">数据与备份</div>
-    <div class="tip-box">数据只保存在当前浏览器里。换手机、清缓存前请先下载一份 JSON 备份文件。</div>
+<!-- ===================== 视图：备份与恢复 ===================== -->
+<div class="modal" id="settingsModal">
+  <div class="modal-box split">
+    <div class="m-head"><div class="modal-title" id="settingsTitle">设置</div></div>
+    <div class="m-body">
+      <div id="viewSettings">
 
-    <div class="section-title">导出</div>
-    <div class="modal-actions" style="margin-top:0">
-      <button class="btn-primary" id="btnExportJson">下载 JSON 备份</button>
-      <button class="btn-primary" id="btnExportCsv">导出 CSV 表格</button>
+      <div class="section-title" style="margin-top:2px">外观</div>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-theme="light">浅色</button>
+        <button type="button" data-theme="dark">深色</button>
+        <button type="button" data-theme="auto">跟随系统</button>
+      </div>
+      <div class="muted" style="margin-top:-6px">没选过就跟着手机走；选了就按选的来。</div>
+
+      <div class="section-title">关于</div>
+      <div class="muted" style="margin-top:-4px">无偿献血记录工具，单文件网页，不联网、不上传。</div>
+      </div>
+
+      <div id="viewData" style="display:none">
+
+    <div class="tip-box">数据只存在这台设备的浏览器里，清缓存或换手机前先下载一份备份。</div>
+<div class="section-title" style="margin:10px 0 5px">备份</div>
+    <div class="mode-row">
+      <button class="btn-primary" style="flex:1" id="btnExportJson">下载 JSON 备份</button>
+      <button class="btn-ghost" style="flex:1" id="btnExportCsv">导出 CSV 表格</button>
     </div>
     <div class="muted" style="margin-top:6px" id="archiveSize"></div>
 
-    <div class="section-title">导入</div>
-    <div class="modal-actions" style="margin-top:0">
-      <button class="btn-primary" style="flex:1 1 100%" id="btnPickArchive">选择 JSON 备份文件</button>
+    <div class="section-title" style="margin:14px 0 5px">恢复</div>
+    <div class="mode-row" id="importEntry">
+      <button type="button" class="mode-opt" data-mode="replace"><b>覆盖导入</b></button>
+      <button type="button" class="mode-opt" data-mode="merge"><b>合并导入</b></button>
     </div>
     <input type="file" id="archiveFile" accept=".json,application/json" style="display:none">
-    <div class="form-row" style="margin-top:10px">
-<label>或粘贴备份内容</label>
-      <textarea id="importText" placeholder="在此粘贴 JSON 备份文本…"></textarea>
-    </div>
-    <div class="form-row">
-      <label>导入方式</label>
-      <select id="importMode">
-        <option value="replace">覆盖：用备份完整替换当前档案</option>
-        <option value="merge">合并：只补充备份里没有的记录与荣誉</option>
-      </select>
-    </div>
-    <div class="modal-actions" style="margin-top:0">
-      <button class="btn-primary" id="btnImport">开始导入</button>
-      <button class="btn-ghost" id="btnClearImport">清空输入</button>
-    </div>
 
-    <div class="btn-zone-danger" style="margin-top:18px;padding:12px;border-radius:14px;border:1px dashed var(--danger-line);background:var(--danger-soft)">
-      <div style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px">危险操作</div>
-      <button class="btn-danger btn-block" id="btnClearAll">清空全部数据</button>
-      <div class="muted" style="margin-top:8px">只清空当前档案，不动浏览器里的其他数据。操作前会再确认一次。</div>
+    <div class="btn-zone-danger" style="margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--danger-line);background:var(--danger-soft)">
+      <div style="font-size:var(--fs-3);font-weight:var(--fw-bold);color:var(--danger);margin-bottom:8px">危险操作</div>
+<button class="btn-outline-danger btn-block" id="btnClearAll">清空全部数据</button>
+      <div class="muted" style="margin-top:8px">只清空这个网站的数据，不影响其他网站。</div>
     </div>
-
-    <div class="modal-actions"><button class="btn-ghost" data-close="dataModal">关闭</button></div>
-</div>
-</div>
-
-<!-- ===================== 视图：使用说明 ===================== -->
-<div class="modal" id="helpModal">
-  <div class="modal-box">
-    <div class="modal-title">使用说明 &amp; 评奖口径</div>
-    <div class="help-text">
-      <div class="help-sec">
-        <div class="help-title">1. 记录与录入</div>
-        <div class="help-item">① 点昵称或血型改基本信息；点“献血记录与统计”进入记录中心，顶部切换 记录 / 按血站 / 按年度。</div>
-        <div class="help-item">② 等效血量口径：全血按填写 ml 计；血小板 2010-01-01 起 1 治疗量记 200ml，此前 1 治疗量记 800ml。统计、评奖都按等效 ml 算。</div>
-        <div class="help-item">③ 详情页可按血站 / 年份 / 类型筛选，搜索框可查日期或血站。</div>
-        <div class="help-item">④ “批量导入”支持一行一条，或“按献血地点”分组（血站名一行，其下记录自动归属），也支持 txt / csv 文件。年份被识别成 206、20206 会自动补全；同一血站内日期顺序明显错乱的行会自动按上下行年份修正，并标注原日期、可一键还原。</div>
-        <div class="help-item">⑤ 录入时会提醒同日同站重复、间隔不足、血小板年度超限等，最终以血站体检为准。</div>
       </div>
-      <div class="help-sec">
-        <div class="help-title">2. 评奖与登记</div>
-        <div class="help-item">① 门槛（按等效献血量）：铜 4,000 ml、银 6,000 ml、金 8,000 ml。</div>
-        <div class="help-item">② 国奖约两年一批（如 2024-2025），按批次截止日（结束年 12-31）的累计判断资格，批次自动生成。</div>
-        <div class="help-item">③ 登记一次金奖从可用量里扣 8,000 ml，铜 / 银不扣；累计第 3 次金奖自动生成终身荣誉奖，删到不足 3 次自动移除。</div>
-        <div class="help-item">④ 待登记只列“已截止 + 批次内有记录 + 达门槛 + 未登记”，等级按最高达标自动确定，只需选申报血站。</div>
-        <div class="help-item">⑤ 主色随累计等效血量在红 / 铜 / 银 / 金之间自动变化。</div>
-      </div>
-      <div class="help-sec">
-        <div class="help-title">3. 备份与恢复</div>
-        <div class="help-item">① “下载 JSON 备份”会把整份档案存成文件，可拷到电脑或聊天软件里长期保存。</div>
-        <div class="help-item">② 恢复时选“选择 JSON 备份文件”，可以覆盖或合并导入；合并只补充当前档案里没有的记录。</div>
-        <div class="help-item">③ “导出 CSV 表格”给血站核对用，Excel / WPS 可直接打开。</div>
-        <div class="help-item">④ 误删记录后屏幕下方会出现“撤销”，6 秒内可一键恢复。</div>
+
+      <div id="viewHelp" style="display:none">
+
+<div class="help-text">
+      <div class="help-group">记录与编辑</div>
+      <div class="help-item">① 点昵称或血型改基本信息。</div>
+      <div class="help-item">② 记录页分 明细 / 按血站 / 按年度；后两个里点开一行，就是这家血站或这一年的明细。</div>
+      <div class="help-item">③ 明细里点任意一行进入编辑，删除在编辑页最下方；删错了底栏会出现“撤销”，6 秒内可恢复。</div>
+      <div class="help-item">④ 可按血站、年份、类型筛选，条件叠加；搜索框查日期、血站，也能搜“全血”“血小板”。</div>
+
+      <div class="help-group">统计口径</div>
+      <div class="help-item">⑤ 全血按填写的 ml 算；血小板 <span class="nw">2010-01-01</span> 起 1 治疗量记 200 ml，此前记 800 ml。首页总量、统计和评奖都按这个 ml 累加。</div>
+
+      <div class="help-group">下次献血时间</div>
+      <div class="help-item">⑥ 献全血要同时满足：距上次全血满 180 天、距上次血小板满 28 天。献血小板要同时满足：距上次血小板满 14 天、距上次全血满 90 天。</div>
+      <div class="help-item">⑦ 两个条件里取更晚的那天才算能献，所以首页给出的日期可能来自另一种献血的时间。只献过一种就只按有的那种算，从没献过的那种写“还没献过”。这只是估算，以血站体检为准。</div>
+<div class="help-group">导入</div>
+      <div class="help-item">⑧ 记录页点“导入”可直接粘贴文字，也能选 txt / csv 文件；“填入示例”能看格式。</div>
+      <div class="help-item">⑨ 从「全国电子献血证」小程序 → 献血记录 → 按献血地点，整页截图，用微信“提取文字”转成文字后粘进来。</div>
+      <div class="help-item">⑩ 识别后先核对条数和血站再确认。血站名单独一行、或写成“某市中心血站 3 次”都能认；“献血时间 / 献血量 / 献血地点”三行会自动合成一条。</div>
+      <div class="help-item">⑪ 年份写成 206 这类会自动补全；日期顺序明显错乱的行会按上下文修正并标出原日期，可一键还原。顶部只有“共 45 次 · 17000 ml”这类汇总、没有日期，导不进具体哪一次。</div>
+      <div class="help-item">⑫ 录入或导入时会提醒同日同站重复、间隔不足、血小板年度超限，最终以血站体检为准。</div>
+
+      <div class="help-group">评奖</div>
+      <div class="help-item">⑬ 门槛按献血总量：铜 4,000 ml、银 6,000 ml、金 8,000 ml。</div>
+      <div class="help-item">⑭ 国奖约两年一批（如 2024-2025），按批次截止日（结束年 12-31）的累计判断，批次自动生成，等级按最高达标自动定，登记时只需选申报血站；已登记的荣誉点一行进去，能改申报血站或删掉这条。</div>
+      <div class="help-item">⑮ 登记一次金奖从可用量里扣 8,000 ml，铜 / 银不扣；批次截止时累计不足不允许登记，旧备份里的不一致会标红“累计不足”，且不计入扣减。</div>
+      <div class="help-item">⑯ 第 3 次金奖自动生成终身荣誉奖，不足 3 次自动移除，点进去只能看不能改；主色随总量在红 / 铜 / 银 / 金之间变化。</div>
+
+      <div class="help-group">备份与恢复</div>
+<div class="help-item">⑰ “下载 JSON 备份”把整份数据存成文件，换手机或清缓存前导一份。</div>
+      <div class="help-item">⑱ 恢复：点“覆盖导入”或“合并导入”就直接弹文件选择，选完确认即可。覆盖会替换本机全部数据；合并只补本机没有的记录，现有数据不动。</div>
+      <div class="help-item">⑲ “导出 CSV 表格”用 Excel / WPS 打开，可给血站核对；清空数据只清这个网站的，不影响其他网站。</div>
+
+      <div class="help-group">设置与入口</div>
+      <div class="help-item">⑳ 首页右上角的齿轮里是外观（浅色 / 深色 / 跟随系统，没选过就跟着手机系统走）和一句关于。备份与恢复、使用说明在首页下面两张卡里，点开就是一个页面，底下关闭。</div>
+        </div>
       </div>
     </div>
-    <div class="modal-actions"><button class="btn-primary" data-close="helpModal">知道了</button></div>
+    <div class="m-foot">
+      <button class="btn-close" data-close="settingsModal">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -521,9 +941,9 @@ const SCHEMA = 2;
 
 const CONFIG = {
   fullMlPerTime: 200,          // 全血每 200ml 记 1 次
-  plateEqMl: 200,              // 2010 起：1 治疗量等效 200ml
+  plateEqMl: 200,              // 2010 起：1 治疗量记 200ml
   plateOldTimesPerUnit: 4,     // 2010 前：1 治疗量记 4 次
-  plateOldEqMl: 800,           // 2010 前：1 治疗量等效 800ml
+  plateOldEqMl: 800,           // 2010 前：1 治疗量记 800ml
   plateMlPerUnit: 200,         // 近 12 个月估算采集量
 plateYearLimit: 24,
   plateYearMlLimit: 10000,
@@ -533,7 +953,7 @@ plateYearLimit: 24,
     copper: { name: '铜奖', times: 20, ml: 4000, deduct: 0 },
     silver: { name: '银奖', times: 30, ml: 6000, deduct: 0 },
     gold:   { name: '金奖', times: 40, ml: 8000, deduct: 40, deductMl: 8000 }
-  },
+},
   lifetimeGoldCount: 3
 };
 const AWARD_NAME = { copper: '铜奖', silver: '银奖', gold: '金奖', lifetime: '终身荣誉奖' };
@@ -558,7 +978,7 @@ function parseDate(s){
   if(!s) return null;
   const m = String(s).trim().match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
   if(m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const d = new Date(s);
+const d = new Date(s);
   return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 const fmtDate = d => (d && !isNaN(d.getTime()))
@@ -578,13 +998,13 @@ const url = URL.createObjectURL(blob);
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 1000);
     return true;
-  }catch(e){
+}catch(e){
     copyText(text, () => showToast('浏览器不支持下载，内容已复制', 'warn'));
     return false;
   }
 }
 function copyText(text, done){
-  if(navigator.clipboard && navigator.clipboard.writeText){
+if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
   }else{
     legacyCopy(text, done);
@@ -607,10 +1027,9 @@ let state = { info: { nick: '', blood: '' }, records: [], awards: [] };
 
 function normalizeArchive(raw){
   const src = raw && typeof raw === 'object' ? raw : {};
-  const info = src.info && typeof src.info === 'object' ? src.info : {};
+const info = src.info && typeof src.info === 'object' ? src.info : {};
   const recIds = new Set(), awardIds = new Set();
-
-  const records = (Array.isArray(src.records) ? src.records : [])
+const records = (Array.isArray(src.records) ? src.records : [])
     .filter(r => r && typeof r === 'object')
     .map(r => {
       let id = String(r.id == null ? '' : r.id).trim();
@@ -634,10 +1053,10 @@ function normalizeArchive(raw){
     .filter(a => a && typeof a === 'object')
     .map(a => {
       let id = String(a.id == null ? '' : a.id).trim();
-      if(!/^[A-Za-z0-9_-]{1,64}$/.test(id) || awardIds.has(id)) id = genId();
+if(!/^[A-Za-z0-9_-]{1,64}$/.test(id) || awardIds.has(id)) id = genId();
       awardIds.add(id);
       return {
-        id,
+id,
         batch: String(a.batch == null ? '' : a.batch).trim(),
         level: AWARD_NAME[a.level] ? a.level : 'copper',
         applyStation: String(a.applyStation == null ? '' : a.applyStation).trim()
@@ -669,9 +1088,9 @@ function loadArchive(){
     return normalizeArchive(JSON.parse(raw));
   }catch(e){
     setTimeout(() => showDialog({
-      title: '本地数据读取异常',
-      html: '本地存储的档案无法解析，已先用空档案打开（原数据未删除）。<br><br>请用“数据与备份”里的 JSON 文件恢复。'
-    }), 200);
+title: '本地数据读取异常',
+      html: '本地存储的档案无法解析，已先用空档案打开（原数据未删除）。<br><br>请用“备份与恢复”里的 JSON 文件恢复。'
+}), 200);
     return normalizeArchive(null);
   }
 }
@@ -708,9 +1127,9 @@ function buildImportedArchive(text){
   let parsed;
   try{ parsed = JSON.parse(text); }
   catch(e){ return { error: 'JSON 格式错误：' + e.message }; }
-  if(!parsed || typeof parsed !== 'object') return { error: '内容不是有效的档案 JSON' };
+if(!parsed || typeof parsed !== 'object') return { error: '内容不是有效的档案 JSON' };
   const looksLike = Array.isArray(parsed.records) || Array.isArray(parsed.awards) ||
-    Array.isArray(parsed.awardHistory) || (parsed.info && typeof parsed.info === 'object');
+Array.isArray(parsed.awardHistory) || (parsed.info && typeof parsed.info === 'object');
   if(!looksLike) return { error: '这份 JSON 不像 blood-honor 的备份' };
   return { archive: normalizeArchive(parsed) };
 }
@@ -737,7 +1156,7 @@ base.records.push(r);
   });
 
   if(!base.info.nick && incoming.info.nick) base.info.nick = incoming.info.nick;
-  if(!base.info.blood && incoming.info.blood) base.info.blood = incoming.info.blood;
+if(!base.info.blood && incoming.info.blood) base.info.blood = incoming.info.blood;
   return { addRec, addAward };
 }
 
@@ -765,11 +1184,10 @@ function computeStats(){
   let firstDate = '', lastRec = null;
   let oldTimes = 0, oldEqMl = 0;
   const byStation = {}, byYear = {};
-
-  state.records.forEach(r => {
+state.records.forEach(r => {
     const val = Number(r.val) || 0;
     const times = round2(recTimes(r));
-    const eq = round2(recEqMl(r));
+const eq = round2(recEqMl(r));
     const ml = r.type === 'full' ? val : 0;
     const pt = r.type === 'plate' ? val : 0;
 
@@ -789,11 +1207,10 @@ if(!byStation[place]) byStation[place] = { count: 0, blood: 0, plate: 0, eqMl: 0
     byStation[place].plate = round2(byStation[place].plate + pt);
     byStation[place].eqMl = round2(byStation[place].eqMl + eq);
     byStation[place].times = round2(byStation[place].times + times);
-
-    const dt = parseDate(r.date);
+const dt = parseDate(r.date);
     if(dt){
       const y = dt.getFullYear();
-      if(!byYear[y]) byYear[y] = { count: 0, blood: 0, plate: 0, times: 0, eqMl: 0 };
+if(!byYear[y]) byYear[y] = { count: 0, blood: 0, plate: 0, times: 0, eqMl: 0 };
       byYear[y].count++;
       byYear[y].blood = round2(byYear[y].blood + ml);
       byYear[y].plate = round2(byYear[y].plate + pt);
@@ -805,46 +1222,21 @@ if(!byStation[place]) byStation[place] = { count: 0, blood: 0, plate: 0, eqMl: 0
   });
 
   const goldCnt = state.awards.filter(a => a.level === 'gold').length;
-/* 评奖口径＝等效献血量（ml）：门槛 4000 / 6000 / 8000 ml，登记一次金奖扣 8000 ml */
-const awardMl = Math.max(0, round2(totalEqMl - goldCnt * CONFIG.award.gold.deductMl));
+  const goldValid = countValidGolds(null);
+/* 评奖口径＝献血总量（ml）：门槛 4000 / 6000 / 8000 ml，每有一次有效金奖扣 8000 ml */
+const awardMl = Math.max(0, round2(totalEqMl - goldValid * CONFIG.award.gold.deductMl));
 
   const totalCount = state.records.length;
 
   return {
     totalBlood, totalPlate, rawTimes, totalCount, totalEqMl, byStation, byYear,
-    firstDate, lastRec, goldCnt, awardMl, oldTimes, oldEqMl
+    firstDate, lastRec, goldCnt, goldValid, awardMl, oldTimes, oldEqMl
   };
 }
 
-function getHonorInfo(s){
-  const left = n => fmtNum(Math.max(0, round2(n - s.awardMl))) + ' ml';
-  let label, tip;
-  if(s.awardMl >= CONFIG.award.gold.ml){
-    label = '可申报金奖';
-    tip = '累计等效 ' + fmtNum(s.totalEqMl) + ' ml，扣掉已登记金奖 ' + s.goldCnt + ' 次（每次 8000 ml）后可用 ' +
-      fmtNum(s.awardMl) + ' ml，已够金奖门槛 8000 ml。';
-  }else if(s.awardMl >= CONFIG.award.silver.ml){
-    label = '可申报银奖';
-    tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml，距金奖 8000 ml 还差 ' + left(CONFIG.award.gold.ml) + '。';
-  }else if(s.awardMl >= CONFIG.award.copper.ml){
-    label = '可申报铜奖';
-    tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml，距银奖 6000 ml 还差 ' + left(CONFIG.award.silver.ml) + '。';
-  }else if(s.goldCnt >= CONFIG.lifetimeGoldCount){
-    label = '终身荣誉奖';
-    tip = '已获得终身荣誉奖，继续累积可用于后续批次的金奖申报。';
-  }else{
-    label = '铜奖进度';
-    tip = '继续累积，距铜奖 4000 ml 还差 ' + left(CONFIG.award.copper.ml) + '。';
-  }
-  tip += '累计已登记金奖 ' + s.goldCnt + ' 次';
-  tip += s.goldCnt >= CONFIG.lifetimeGoldCount ? '（终身荣誉奖已生成）'
-    : '，再 ' + (CONFIG.lifetimeGoldCount - s.goldCnt) + ' 次金奖可得终身荣誉奖';
-  if(s.oldTimes > 0) tip += '；2010 年前血小板按旧规则折算，已计入等效血量 ' + fmtNum(s.oldEqMl) + ' ml';
-  return { label, tip };
-}
 function donateDuration(firstDate){
   if(!firstDate) return '';
-  const start = parseDate(firstDate);
+const start = parseDate(firstDate);
   if(!start) return '';
   const now = todayStart();
   if(start > now) return '0天';
@@ -858,10 +1250,10 @@ function donateDuration(firstDate){
   return Math.max(0, d) + '天';
 }
 
-function nextDonateHtml(lastRec){
-if(!lastRec) return '暂无献血记录，录入后会显示间隔参考';
+function nextCalc(lastRec){
+  if(!lastRec) return { state: 'empty' };
   const lastDt = parseDate(lastRec.date);
-  if(!lastDt) return '最近一条记录日期无效';
+  if(!lastDt) return { state: 'bad' };
   const now = todayStart();
   const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
   const plate12 = state.records.filter(r => {
@@ -870,7 +1262,7 @@ if(!lastRec) return '暂无献血记录，录入后会显示间隔参考';
     return d && d >= yearAgo && d <= now;
   });
   const units = round2(plate12.reduce((sum, r) => sum + (Number(r.val) || 0), 0));
-  const ml = round2(units * CONFIG.plateMlPerUnit);
+const ml = round2(units * CONFIG.plateMlPerUnit);
 
   let nextPlate, nextFull;
   if(lastRec.type === 'full'){
@@ -880,18 +1272,55 @@ if(!lastRec) return '暂无献血记录，录入后会显示间隔参考';
     nextPlate = addDays(lastDt, CONFIG.intervals.plateAfterPlate);
     nextFull = addDays(lastDt, CONFIG.intervals.fullAfterPlate);
   }
-  const dPlate = diffDays(nextPlate, now), dFull = diffDays(nextFull, now);
-  const lines = ['最近一次：' + lastRec.date + '（' +
-    (lastRec.type === 'full' ? '全血 ' + fmtNum(lastRec.val) + 'ml' : '血小板 ' + fmtNum(lastRec.val) + ' 治疗量') + '）'];
-lines.push('▪ 可献血小板：' + (dPlate <= 0
-    ? '<span class="ok-text">✅ 已满足间隔</span>'
-    : '<span class="wait-text">还剩 ' + dPlate + ' 天</span>，最早 ' + fmtDate(nextPlate)) +
-    '｜近 12 个月 ' + plate12.length + ' 次 / ' + fmtNum(units) + ' 治疗量（估算 ' + fmtNum(ml) + 'ml）');
-  lines.push('▪ 可献全血：' + (dFull <= 0
-    ? '<span class="ok-text">✅ 已满足间隔</span>'
-    : '<span class="wait-text">还剩 ' + dFull + ' 天</span>，最早 ' + fmtDate(nextFull)));
-  lines.push('<div class="muted" style="margin-top:4px">⚠ 仅供法规间隔参考，实际能否献血以血站体检为准。</div>');
-  return lines.join('<br>');
+  return {
+    state: 'ok', lastRec, plate12, units, ml, nextPlate, nextFull,
+    dPlate: diffDays(nextPlate, now), dFull: diffDays(nextFull, now)
+  };
+}
+
+/* 某一种成分的最近一条（各自归各自的组里） */
+function lastOfType(type){
+  let best = null;
+  state.records.forEach(r => {
+    if(r.type !== type) return;
+    const d = parseDate(r.date);
+    if(!d) return;
+    if(!best || d > parseDate(best.date)) best = r;
+  });
+  return best;
+}
+
+function nextDonateHtml(lastRec){
+  const c = nextCalc(lastRec);
+  if(c.state === 'empty') return '录入献血记录后，这里会给出下次能献的时间';
+  if(c.state === 'bad') return '最近一条记录日期无效';
+  /* 献全血要同时满足“距上次全血满 180 天”和“距上次血小板满 28 天”，
+哪天更晚就以哪天为准；血小板同理（90 天 / 14 天） */
+  const lf = lastOfType('full'), lp = lastOfType('plate');
+  const soonest = (rec, days) => rec ? addDays(parseDate(rec.date), days) : null;
+  const latest = arr => {
+    const ds = arr.filter(Boolean).map(d => d.getTime());
+    return ds.length ? new Date(Math.max(...ds)) : null;
+  };
+  const nextFull = latest([soonest(lf, CONFIG.intervals.fullAfterFull), soonest(lp, CONFIG.intervals.fullAfterPlate)]);
+  const nextPlate = latest([soonest(lf, CONFIG.intervals.plateAfterFull), soonest(lp, CONFIG.intervals.plateAfterPlate)]);
+  const now = todayStart();
+  const line = (name, nextDate) => {
+    if(!nextDate) return '<div>' + name + '还没献过，暂时算不出</div>';
+    const d = diffDays(nextDate, now);
+    return '<div>' + name + (d <= 0
+      ? '<span class="ok-text">现在可以献</span>'
+      : '还差 <span class="wait-text">' + d + ' 天</span>，最早 ' + fmtDate(nextDate)) + '</div>';
+  };
+  /* 两条依据并排写出来，读者自己也能对上上面的日期 */
+  /* 两条依据各占一行，窄屏也不会因为挤在一起被裁掉 */
+  const bits = [];
+  if(lf) bits.push('<div class="nx-sub">上次全血 ' + lf.date +
+'<span class="nw">（' + fmtNum(lf.val) + '\u00a0ml）</span></div>');
+  if(lp) bits.push('<div class="nx-sub">上次血小板 ' + lp.date +
+    '<span class="nw">（' + fmtNum(lp.val) + '\u00a0治疗量）</span></div>');
+  return line('全血', nextFull) + line('血小板', nextPlate) + bits.join('') +
+    '<div class="muted" style="margin-top:4px">⚠ 仅供参考，以血站体检为准。</div>';
 }
 
 /* ---- 批次与评奖 ---- */
@@ -913,10 +1342,10 @@ function batchStatus(batch){
 }
 function listBatches(){
   const nowYear = new Date().getFullYear();
-  let startEven = nowYear - (nowYear % 2) - 6;
+let startEven = nowYear - (nowYear % 2) - 6;
   const years = [];
   state.records.forEach(r => { const d = parseDate(r.date); if(d) years.push(d.getFullYear()); });
-  state.awards.forEach(a => { const r = batchRange(a.batch); if(r) years.push(r.start); });
+state.awards.forEach(a => { const r = batchRange(a.batch); if(r) years.push(r.start); });
   if(years.length){
     const earliest = Math.min.apply(null, years);
     startEven = earliest - (earliest % 2);
@@ -935,17 +1364,63 @@ return state.records.filter(r => { const d = parseDate(r.date); return d && d <=
 function cumulativeOf(records){
   let times = 0, eqMl = 0;
   records.forEach(r => { times += recTimes(r); eqMl += recEqMl(r); });
-  return { times: round2(times), eqMl: round2(eqMl) };
+return { times: round2(times), eqMl: round2(eqMl) };
 }
+/* 已登记金奖按批次时间排序（没有批次日期的排最后） */
+function goldList(){
+  const FAR = new Date(8640000000000000);
+  return state.awards
+    .filter(a => a.level === 'gold')
+    .map(a => ({ a, c: batchCutoff(a.batch) || FAR }))
+    .sort((x, y) => x.c - y.c || batchStartYear(x.a.batch) - batchStartYear(y.a.batch) || (x.a.id < y.a.id ? -1 : 1));
+}
+/* 有效金奖：第 n 次金奖要求其在批次截止时的累计 ≥ 8000×n，否则该次不计入扣减 */
+function validGoldIds(){
+  const set = new Set();
+  let n = 0;
+  goldList().forEach(g => {
+    const cum = cumulativeOf(recordsUntil(g.c)).eqMl;
+    if(cum >= CONFIG.award.gold.ml * (n + 1)){ n++; set.add(g.a.id); }
+  });
+  return set;
+}
+function countValidGolds(to){
+  const set = validGoldIds();
+  if(!to) return set.size;
+  return goldList().filter(g => g.c <= to && set.has(g.a.id)).length;
+}
+/* 已登记荣誉的一致性检查：核对“登记时该批次截止的累计”是否达到该等级门槛
+   铜 / 银 不足：只提示（不影响可用量）；金奖不足：提示且不计入扣减 */
+function awardIssues(){
+  const validIds = validGoldIds();
+  const FAR = new Date(8640000000000000);
+const need = { copper: CONFIG.award.copper.ml, silver: CONFIG.award.silver.ml, gold: CONFIG.award.gold.ml };
+  const out = [];
+  state.awards.forEach(a => {
+    if(a.level === 'lifetime') return;
+    const cum = cumulativeOf(recordsUntil(batchCutoff(a.batch) || FAR)).eqMl;
+    if(a.level === 'gold'){
+      if(!validIds.has(a.id)) out.push({ id: a.id, batch: a.batch, level: 'gold', need: need.gold, cum, affects: true });
+    }else if(cum < need[a.level]){
+      out.push({ id: a.id, batch: a.batch, level: a.level, need: need[a.level], cum, affects: false });
+    }
+  });
+  return out.sort((x, y) => batchStartYear(x.batch) - batchStartYear(y.batch));
+}
+/* 数据变动后，找出本次“由有效变为无效”的金奖批次，用于提示用户 */
+function goldLostMsg(prevValid){
+  const now = validGoldIds();
+  return goldList()
+    .filter(g => prevValid.has(g.a.id) && !now.has(g.a.id))
+    .map(g => g.a.batch)
+    .join('、');
+}
+/* 旧接口：截至某截止日可扣减的金奖次数（只算有效金奖） */
 function goldsBefore(cutoffDt){
-  return state.awards.filter(a => {
-    if(a.level !== 'gold') return false;
-    const c = batchCutoff(a.batch);
-    return !!c && c <= cutoffDt;
-  }).length;
+  return countValidGolds(cutoffDt);
 }
 function windowRecords(batch){
-  const r = batchRange(batch);
+const r = batchRange(batch);
   if(!r) return [];
   const cutoff = batchCutoff(batch), today = todayStart();
   return state.records.filter(rec => {
@@ -969,9 +1444,9 @@ function batchContext(batch){
   const cum = cumulativeOf(recordsUntil(cutoff));
   const prior = goldsBefore(cutoff);
   const effective = Math.max(0, round2(cum.eqMl - prior * CONFIG.award.gold.deductMl));
-  return {
+return {
     valid: true, cutoff, status: batchStatus(batch),
-    windowRecords: windowRecords(batch),
+windowRecords: windowRecords(batch),
     times: cum.times, eqMl: cum.eqMl, priorGolds: prior, effective,
     level: levelByMl(effective)
   };
@@ -998,7 +1473,7 @@ function allClosedBatches(){
     .filter(b => batchStatus(b) === 'closed')
     .map(b => ({ batch: b, ctx: batchContext(b), registered: reg.has(String(b).trim()) }))
     .filter(x => x.ctx.windowRecords.length)
-    .sort((a, b) => batchStartYear(a.batch) - batchStartYear(b.batch));
+.sort((a, b) => batchStartYear(a.batch) - batchStartYear(b.batch));
 }
 function stationBadges(){
   const map = {};
@@ -1012,6 +1487,7 @@ function stationBadges(){
 }
 function syncLifetime(doSave){
   state.awards = state.awards.filter(a => a.level !== 'lifetime');
+/* 终身荣誉奖只认“第 3 次金奖”：按批次时间取第 3 个金奖，插在该金奖之后，永远只有 1 个 */
 const golds = state.awards
     .map((a, i) => ({ a, i }))
     .filter(x => x.a.level === 'gold')
@@ -1027,7 +1503,7 @@ const golds = state.awards
 }
 
 /* =====================================================================
-   模块 5｜解析层（文本 / CSV / OCR 文本 容错）
+模块 5｜解析层（文本 / CSV / OCR 文本 容错）
    ===================================================================== */
 function normalizeLine(line){
   return String(line)
@@ -1055,9 +1531,8 @@ function fixShortYear(line){
 }
 /* OCR 常把汉字拆开加空格 */
 const compactCjk = line => String(line).replace(/([\u4e00-\u9fa5])\s+(?=[\u4e00-\u9fa5])/g, '$1').trim();
-
 function extractDate(line){
-  let m = line.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?/);
+let m = line.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?/);
   if(m) return { date: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), text: m[0] };
   m = line.match(/\b(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
   if(m) return { date: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), text: m[0] };
@@ -1081,7 +1556,7 @@ function parseRecordLine(rawLine){
   if(!raw) return null;
   const line = normalizeLine(raw);
   const parts = line.split(/[,\t]+/).map(s => s.trim()).filter(Boolean);
-  let date = null, type = null, val = 0, place = '';
+let date = null, type = null, val = 0, place = '';
 
   if(parts.length >= 3){
     const d0 = extractDate(parts[0]);
@@ -1115,7 +1590,7 @@ function parseRecordLine(rawLine){
   while((mm = unitRe.exec(place)) !== null){
     const n = Number(mm[1]);
     if(!isFinite(n) || n <= 0) continue;
-    if(n >= 1900 && n <= 2100) continue;
+if(n >= 1900 && n <= 2100) continue;
     const u = mm[2] || '';
     if(/^ml$|^毫升$/.test(u)){
       if(!type) type = 'full';
@@ -1141,8 +1616,7 @@ const unitC = candidates.filter(c => c.unit === 'unit');
   }
   if(!type) return { raw, ok: false, reason: '未识别到类型（全血 / 血小板）' };
   if(!val) return { raw, ok: false, reason: '未识别到数值' };
-
-  let placeText = place
+let placeText = cleanStationName(place)
     .replace(/\d+(?:\.\d+)?\s*(ml|毫升|治疗量|单位|个治疗量|u|次)?/gi, ' ')
     .replace(/(?:单|机)\s*采|成\s*分\s*血|血\s*小\s*板|全\s*血|治\s*疗\s*量|单\s*位/gi, ' ')
     .replace(/[,.:;()\[\]|｜·•\-—–~～．。]/g, ' ')
@@ -1159,17 +1633,60 @@ const unitC = candidates.filter(c => c.unit === 'unit');
   return { raw, ok: true, date: dateStr, type, val: round2(val), place: placeText, dup };
 }
 
+/* 截图里血站名常带"献血地点："前缀 */
+function cleanStationName(s){
+  return String(s || '')
+    .replace(/^\s*(献血地点|献血点|采血地点|采血点|献血机构|血站名称|站名|血站|地点)\s*[:：]?\s*/, '')
+    .replace(/\s*[:：]\s*$/, '')
+    .trim();
+}
 function splitStationHeader(line){
-  const src = String(line);
-  const cm = src.match(/(\d+)\s*次\s*$/);
+  const src = cleanStationName(String(line).replace(/[（(]\s*(\d+)\s*次\s*[)）]/g, ' $1次 '));
+const cm = src.match(/(\d+)\s*次\s*$/);
   const t = src.replace(/\s*\d+\s*次\s*$/, '').replace(/[\s:：]+/g, '').trim();
   if(t.length < 2 || t.length > 24) return null;
   if(/^\d/.test(t)) return null;
   if(!/(站|库|中心|血屋|献血点)$/.test(t)) return null;
-  return { name: t, count: cm ? Number(cm[1]) : 0 };
+return { name: t, count: cm ? Number(cm[1]) : 0 };
+}
+
+/* 电子献血证的逐条卡片是三行一条：献血时间 / 献血量 / 献血地点 */
+function mergeLabelBlocks(lines){
+  const out = [];
+  let cur = null;
+  const flush = () => {
+    if(cur && cur.date) out.push([cur.date, cur.val, cur.place].filter(Boolean).join(' '));
+    cur = null;
+  };
+  const labelOf = s => {
+    if(/^(献血时间|献血日期|时间|日期)\s*[:：]/.test(s)) return 'date';
+    if(/^(献血量|献血剂量|血量|数量|剂量)\s*[:：]/.test(s)) return 'val';
+    if(/^(献血地点|献血点|献血机构|采血点|地点|血站)\s*[:：]/.test(s)) return 'place';
+    return '';
+  };
+  lines.forEach(raw => {
+    const s = String(raw).trim();
+    if(!s) return;
+    const k = labelOf(s);
+    if(!k){
+      const d = extractDate(normalizeLine(s));
+      if(cur && !cur.date && d.date && !detectType(s)){ cur.date = s; return; }
+if(cur && !cur.val && /^\d+(?:\.\d+)?\s*(ml|毫升|治疗量|单位|u|个治疗量)/i.test(s)){ cur.val = s; return; }
+      flush();
+      out.push(s);
+      return;
+    }
+    if(k === 'date'){ flush(); cur = { date: s.replace(/^[^:：]*[:：]\s*/, '') }; return; }
+    if(!cur || !cur.date){ flush(); out.push(s); return; }
+    if(k === 'val' && !cur.val) cur.val = s.replace(/^[^:：]*[:：]\s*/, '');
+    if(k === 'place' && !cur.place) cur.place = s.replace(/^[^:：]*[:：]\s*/, '');
+  });
+  flush();
+  return out;
 }
 
 function parseLines(lines){
+  lines = mergeLabelBlocks(lines);
   let currentStation = '';
   let groups = 0;
   const expect = {};
@@ -1182,9 +1699,10 @@ function parseLines(lines){
     const line = compactCjk(yr).replace(/^\s*\d{1,3}\s*[.、)．]\s+/, '');
     if(!line) return;
 if(/^\d+\s*次$/.test(line)) return;
+    if(/^\d{4}\s*年(\s*\d+\s*次)?$/.test(line)) return;
 
     if(!extractDate(normalizeLine(line)).date){
-      const st = splitStationHeader(line);
+const st = splitStationHeader(line);
       if(st){
         currentStation = st.name;
         groups++;
@@ -1193,6 +1711,7 @@ if(/^\d+\s*次$/.test(line)) return;
       }
       if(!/\d/.test(line)) return;
       if(/^\s*\d{1,2}\s*[:：]\s*\d{2}/.test(line)) return;
+      if(/献血总(量|次数|计)|^合计|^总计|合计\s*\d/.test(line)) return;   // 页面顶部的汇总数字
       if(!detectType(line)) return;
       out.push({ raw: line, ok: false, reason: '未识别到日期' });
       return;
@@ -1202,7 +1721,7 @@ if(/^\d+\s*次$/.test(line)) return;
     if(r && guessed){
       r.dateGuessed = true;
       const ym = rawTrim.match(/(^|[^\d])(\d{3,5})(?!\d)\s*[-/.年]/);
-      if(ym) r.yearFrom = ym[2];
+if(ym) r.yearFrom = ym[2];
     }
     if(!r) return;
     if(r.ok && currentStation && (!r.place || r.place === '未填写血站')){
@@ -1213,7 +1732,7 @@ if(/^\d+\s*次$/.test(line)) return;
     out.push(r);
   });
 /* 同一血站内多为倒序，夹在中间的反向记录多为年份识别错误 */
-  const byPlace = {};
+const byPlace = {};
   out.filter(r => r.ok).forEach(r => { (byPlace[r.place] = byPlace[r.place] || []).push(r); });
   Object.keys(byPlace).forEach(k => {
     const list = byPlace[k];
@@ -1228,14 +1747,14 @@ if(/^\d+\s*次$/.test(line)) return;
       const cur = list[i].date, next = list[i + 1].date;
       if(trend === 'desc' ? cur < next : cur > next){
         const guess = list[i + 1] && list[i + 1].date ? list[i + 1].date.slice(0, 4) + cur.slice(4) : '';
-        const prevDate = i > 0 ? list[i - 1].date : '';
+const prevDate = i > 0 ? list[i - 1].date : '';
         const consistent = !!guess && (!prevDate || (trend === 'desc' ? guess < prevDate : guess > prevDate));
         if(consistent){
           list[i].autoFrom = cur;
           list[i].date = guess;
           list[i].suggestDate = guess;
 }else{
-          list[i].orderWarn = true;
+list[i].orderWarn = true;
           if(guess) list[i].suggestDate = guess;
         }
       }
@@ -1256,19 +1775,27 @@ if(/^\d+\s*次$/.test(line)) return;
 }
 
 /* =====================================================================
-   模块 6｜界面：弹窗 / Toast / 撤销 / 对话框
+模块 6｜界面：弹窗 / Toast / 撤销 / 对话框
    ===================================================================== */
 let toastTimer = null;
-function showToast(msg, type){
+function showToast(msg, type, ms){
   const el = $('toast');
   if(!el) return;
   el.innerText = msg;
-  el.className = 'toast show' + (type ? ' ' + type : '');
+  const undoOn = $('undoBar') && $('undoBar').classList.contains('show');
+el.className = 'toast show' + (type ? ' ' + type : '') + (undoOn ? ' above-undo' : '');
 clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = 'toast' + (type ? ' ' + type : ''); }, 2600);
+  toastTimer = setTimeout(() => { el.className = 'toast' + (type ? ' ' + type : ''); }, ms || 2600);
 }
 
-function openModal(id){ const el = $(id); if(el){ el.classList.add('show'); document.body.style.overflow = 'hidden'; } }
+function openModal(id){
+  const el = $(id);
+  if(!el) return;
+  el.classList.add('show');
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  document.body.style.overflow = 'hidden';
+}
 function closeModal(id){
   const el = $(id);
   if(el) el.classList.remove('show');
@@ -1284,8 +1811,8 @@ function openDialog(opts){
     const ok = $('dialogOk');
     ok.innerText = opts.okText || '确定';
     ok.className = opts.danger ? 'danger' : '';
-    $('dialogCancel').style.display = opts.hideCancel ? 'none' : '';
-    $('dialogCancel').innerText = opts.cancelText || '取消';
+$('dialogCancel').style.display = opts.hideCancel ? 'none' : '';
+$('dialogCancel').innerText = opts.cancelText || '取消';
     openModal('dialogModal');
   });
 }
@@ -1317,7 +1844,7 @@ function hideUndo(){
 }
 
 /* =====================================================================
-   模块 7｜界面：首页
+模块 7｜界面：首页
    ===================================================================== */
 const UI = {
   tab: 'list', keyword: '', station: '', year: '', type: '',
@@ -1325,31 +1852,128 @@ const UI = {
   pending: []
 };
 
+/* 深色下地址栏跟着变暗，否则一条亮色压在最上面很跳 */
+const THEME_META = {
+  light: { none: '#c8161d', copper: '#a9642b', silver: '#8794a2', gold: '#dfa000' },
+  dark: { none: '#141210', copper: '#1a140e', silver: '#14181c', gold: '#17130a' }
+};
+function prefersDark(){
+  try{ return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }catch(e){ return false; }
+}
+/* '' 跟随系统，'light' / 'dark' 是右上角那个按钮手动指定的 */
+const THEME_KEY = 'bloodTheme';
+function themeMode(){
+  try{ const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; }catch(e){ return 'auto'; }
+}
+function resolveDark(){
+  const m = themeMode();
+  return m === 'dark' ? true : m === 'light' ? false : prefersDark();
+}
+function themeMetaColor(lv){
+  const m = resolveDark() ? THEME_META.dark : THEME_META.light;
+  return m[lv] || m.none;
+}
+function applyDark(){
+const root = document.documentElement;
+  const dark = resolveDark();
+  const cur = root.dataset.dark === '1';
+  root.classList.add('no-fx');
+  if(dark !== cur) root.dataset.dark = dark ? '1' : '';
+  syncThemeSeg();
+  /* 原生控件（日期图标、下拉箭头）跟着一起变 */
+  const cs = document.querySelector('meta[name="color-scheme"]');
+  const want = dark ? 'dark' : 'light';
+  if(cs && cs.getAttribute('content') !== want) cs.setAttribute('content', want);
+  applyTheme(computeStats());
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-fx')));
+}
+
+function setOneClass(el, list, want){
+  const settled = (!want || el.classList.contains(want)) &&
+    list.every(c => c === want || !el.classList.contains(c));
+  if(settled) return;
+  list.forEach(c => el.classList.remove(c));
+  if(want) el.classList.add(want);
+}
+
+/* 设置：外观走三个分段，数据入口指回原来的备份弹窗 */
+function syncThemeSeg(){
+  const mode = themeMode();
+  document.querySelectorAll('#themeSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === mode);
+});
+}
+function openSettings(){
+  syncThemeSeg();
+  showSettingsPage('settings');
+  openModal('settingsModal');
+}
+
+/* 设置是容器：外观/备份/说明三页在同一个弹窗里换，不另开一层 */
+function showSettingsPage(page){
+  const p = page || 'settings';
+  $('viewSettings').style.display = p === 'settings' ? '' : 'none';
+  $('viewData').style.display = p === 'data' ? '' : 'none';
+  $('viewHelp').style.display = p === 'help' ? '' : 'none';
+  $('settingsTitle').textContent = p === 'data' ? '备份与恢复' : (p === 'help' ? '使用说明' : '设置');
+  const body = document.querySelector('#settingsModal .m-body');
+  if(body) body.scrollTop = 0;
+  if(p === 'data') refreshArchiveSize();
+}
+
 function applyTheme(s){
   const lv = levelByMl(s.totalEqMl);
-document.body.classList.remove('theme-copper', 'theme-silver', 'theme-gold');
-  if(lv === 'gold') document.body.classList.add('theme-gold');
-  else if(lv === 'silver') document.body.classList.add('theme-silver');
-  else if(lv === 'copper') document.body.classList.add('theme-copper');
+  /* 只在等级真的变了才改类名，避免每次都让整页重算一遍样式 */
+  setOneClass(document.body, ['theme-copper', 'theme-silver', 'theme-gold'], lv ? 'theme-' + lv : '');
+  setOneClass(document.documentElement, ['th-copper', 'th-silver', 'th-gold'], lv ? 'th-' + lv : '');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', { gold: '#dfa000', silver: '#8794a2', copper: '#a9642b' }[lv] || '#c8161d');
+const color = themeMetaColor(lv);
+  if(meta && meta.getAttribute('content') !== color) meta.setAttribute('content', color);
+}
+
+/* 主数字自适应：默认字号装不下时逐级缩小，避免大数字顶出卡片 */
+function fitNumber(el){
+  if(!el) return;
+  el.style.fontSize = '';
+  const max = parseFloat(getComputedStyle(el).fontSize) || 25;
+  let size = max;
+  while(size > 12 && el.scrollWidth > el.clientWidth + 1){
+    size -= 1;
+    el.style.fontSize = size + 'px';
+  }
+}
+function fitHomeNumbers(){
+  const list = document.querySelectorAll('.stat-main .num, .stat-sub .val');
+  for(let i = 0; i < list.length; i++) fitNumber(list[i]);
 }
 
 function renderHome(){
   const s = computeStats();
   applyTheme(s);
 
-  $('honorName').innerText = state.info.nick || '爱心献血者';
+  const nick = state.info.nick || '爱心献血者';
+  $('honorName').innerText = nick;
+  $('honorName').classList.toggle('is-latin', !/[\u4e00-\u9fa5]/.test(nick));
   $('honorSub').innerText = s.firstDate
-    ? '最早献血：' + s.firstDate + ' ｜ 献血时长：' + donateDuration(s.firstDate)
-    : '暂无献血记录，点下方“献血记录与统计”添加';
-  $('bloodType').innerText = state.info.blood || '未填写';
+    ? '献血 ' + donateDuration(s.firstDate).replace(/(\d+)(年|个月|天)/g, '$1 $2').replace(/年(?=\d)/g, '年 ')
+: '暂无献血记录，点下方“献血记录”添加';
+  const btChip = $('btChip');
+btChip.innerText = state.info.blood || '血型未填';
+  btChip.classList.toggle('on', !!state.info.blood);
   $('totalBlood').innerText = fmtNum(s.totalBlood);
   $('totalPlate').innerText = fmtNum(s.totalPlate);
   $('totalEqMl').innerText = fmtNum(s.totalEqMl);
-  $('totalEqLbl').innerText = '总等效献血（ml）';
   $('totalCount').innerText = fmtNum(s.totalCount);
-  $('nextInfo').innerHTML = nextDonateHtml(s.lastRec);
+  fitHomeNumbers();
+  /* 结论和依据一起摊开，不折叠；一条记录都没有时只留一句引导 */
+  $('nextInfo').innerHTML = nextDonateHtml(s.lastRec || null);
+
+  const issues = awardIssues();
+  const dot = $('awardsDot');
+  if(dot){
+    dot.hidden = !issues.length;
+    dot.title = issues.length ? issues.length + ' 条待核对' : '';
+  }
 }
 
 /* =====================================================================
@@ -1361,11 +1985,29 @@ function showView(name){
   Object.keys(VIEWS).forEach(k => {
     const el = $(VIEWS[k]);
     if(el) el.style.display = k === name ? 'block' : 'none';
-  });
+});
+  /* 新增/编辑、批量导入是「明细」里的子页面：顶部三个标签此时不该出现，
+     切过去也只会把没保存的输入藏起来，所以直接收起，用页内的取消/返回退出 */
+  const sub = (name === 'batch' || name === 'form');
+  const seg = document.querySelector('#recordModal .seg');
+  if(seg) seg.style.display = sub ? 'none' : '';
+  /* 编辑页有自己的“取消”，底栏收起；导入页留着底栏，换成“返回明细”，
+     免得滚到一半想退出只能关整个弹窗 */
+  const foot = $('recFooter');
+  if(foot) foot.style.display = name === 'form' ? 'none' : '';
+  $('footClose').style.display = name === 'batch' ? 'none' : '';
+  $('footBack').style.display = name === 'batch' ? '' : 'none';
+  /* 标题直接换成子页名，页内不再重复一行小标题 */
+  const titles = { list:'献血记录', station:'按血站', year:'按年度', batch:'批量导入' };
+  const titleEl = $('recTitle');
+  if(titleEl && titles[name]) titleEl.innerText = titles[name];
+  const body = $('recBody');
+  if(body) body.scrollTop = 0;
+  const base = sub ? 'list' : name;
   ['list', 'station', 'year'].forEach(k => {
     const btn = $('tab' + k.charAt(0).toUpperCase() + k.slice(1));
-    if(btn) btn.classList.toggle('active', k === name);
-  });
+    if(btn) btn.classList.toggle('active', k === base);
+});
 }
 function switchTab(tab){
   UI.tab = tab;
@@ -1415,97 +2057,115 @@ function renderRecords(){
     times = round2(times + recTimes(r));
   });
   $('recordSummary').innerText = list.length
-    ? '共 ' + list.length + ' 条｜全血 ' + fmtNum(blood) + ' ml｜血小板 ' + fmtNum(plate) + ' 治疗量｜等效 ' +
-      fmtNum(eq) + ' ml'
-    : '';
+    ? '共 ' + list.length + ' 次 · 合计 ' + fmtNum(eq) + ' ml'
+: '';
+  renderChips();
+
+  /* 一条记录都没有的时候，搜索和筛选没有意义，先收起来 */
+  const noData = !state.records.length;
+  const ft = $('filterTop');
+  if(ft) ft.style.display = noData ? 'none' : '';
+  if(noData){
+    const fb = $('filterBar');
+    if(fb) fb.classList.remove('open');
+  }
 
   if(!list.length){
     const filtered = UI.station || UI.year || UI.type || UI.keyword;
     $('recordList').innerHTML = '<div class="empty">' +
-      (filtered ? '当前筛选条件下没有记录' : '暂无记录，点上方“新增记录”或“批量导入”') + '</div>';
+      (filtered ? '当前筛选条件下没有记录，点上方 × 可清除条件' : '暂无记录，点上方“新增记录”或“导入”') + '</div>';
 return;
   }
   $('recordList').innerHTML = list.map(r => {
     const full = r.type === 'full';
-    return '<div class="record-item">' +
+    return '<div class="record-item" data-rec="' + esc(r.id) + '">' +
       '<div style="min-width:0">' +
         '<div class="record-date">' + esc(r.date) + ' <span class="tag ' + (full ? 'tag-full' : 'tag-plate') + '">' +
           (full ? '全血' : '血小板') + '</span></div>' +
-        '<div class="record-meta">' + esc(r.place || '未填地点') + '｜' + fmtNum(r.val) + (full ? ' ml' : ' 治疗量') + '</div>' +
-      '</div>' +
-      '<div class="record-ops">' +
-        '<button class="btn-ghost btn-sm" data-edit="' + esc(r.id) + '">编辑</button>' +
-        '<button class="btn-outline-danger btn-sm" data-del="' + esc(r.id) + '">删除</button>' +
-      '</div>' +
+        '<div class="record-meta"><span class="p">' + esc(r.place || '未填地点') + '</span><span class="p">' + fmtNum(r.val) + (full ? '\u00a0ml' : '\u00a0治疗量') + '</span></div>' +
+'</div>' +
+      '<span class="rec-chev">›</span>' +
     '</div>';
   }).join('');
+}
+
+function renderChips(){
+  const box = $('filterChips');
+  if(!box) return;
+  const chips = [];
+  if(UI.station) chips.push(['station', UI.station]);
+  if(UI.year) chips.push(['year', UI.year + ' 年']);
+  if(UI.type) chips.push(['type', UI.type === 'full' ? '全血' : '血小板']);
+  if(UI.keyword) chips.push(['kw', '“' + UI.keyword + '”']);
+  let html = chips.map(c => '<span class="chip" data-chip="' + c[0] + '"><b>' + esc(c[1]) +
+    '</b><span class="x">×</span></span>').join('');
+  if(chips.length > 1) html += '<span class="chip" data-chip="all"><b>清除全部</b></span>';
+  box.innerHTML = html;
+  const btn = $('btnFilterToggle');
+  if(btn){
+    const n = [UI.station, UI.year, UI.type].filter(Boolean).length;
+    btn.classList.toggle('on', n > 0);
+    btn.innerText = n > 0 ? '筛选 ' + n : '筛选';
+  }
+}
+
+/* 从按血站 / 按年度点进来，回到明细并带上条件 */
+function drillTo(kind, val){
+  UI.station = kind === 'station' ? val : '';
+  UI.year = kind === 'year' ? val : '';
+UI.type = ''; UI.keyword = '';
+  switchTab('list');
+  const box = $('recBody');
+  if(box) box.scrollTop = 0;
+}
+
+/* 分项只在有量时才出现：纯全血的条目不再挂一条“血小板 0 治疗量” */
+function metaSegs(blood, plate){
+  const segs = [];
+  if(blood > 0 || !(plate > 0)) segs.push(['全血', fmtNum(blood) + '\u00a0ml']);
+  if(plate > 0) segs.push(['血小板', fmtNum(plate) + '\u00a0治疗量']);
+  return segs.map(t => '<span class="p"><span class="nw">' + t[0] + '</span> ' + t[1] + '</span>').join('');
 }
 
 function renderStations(){
-  const s = computeStats();
+const s = computeStats();
   const rows = Object.keys(s.byStation).map(k => [k, s.byStation[k]]).sort((a, b) => b[1].count - a[1].count);
   if(!rows.length){ $('stationList').innerHTML = '<div class="empty">暂无血站记录</div>'; return; }
+  $('stationSum').innerText = '共 ' + rows.length + ' 个血站 · ' + s.totalCount + ' 次 · 点开查看明细';
 const badges = stationBadges();
   $('stationList').innerHTML = rows.map(([name, o]) => {
     const lv = badges[name];
-    return '<div class="org-item">' +
-      '<div class="org-name">' + esc(name) +
-        (lv ? ' <span class="tag tag-' + lv + '">申报地·' + AWARD_NAME[lv] + '</span>' : '') + '</div>' +
-      '<div class="org-row">献血 ' + o.count + ' 次｜全血 ' + fmtNum(o.blood) + ' ml｜血小板 ' + fmtNum(o.plate) + ' 治疗量</div>' +
-      '<div class="org-row">等效血量 ' + fmtNum(o.eqMl) + ' ml</div>' +
+    const meta = metaSegs(o.blood, o.plate);
+    return '<div class="org-item drillable" data-drill-station="' + esc(name) + '">' +
+'<div class="org-name' + (lv ? ' has-tag' : '') + '">' +
+        (lv ? '<span class="nm">' + esc(name) + '</span>' : esc(name)) +
+        (lv ? '<span class="tag tag-' + lv + '">申报地 · ' + AWARD_NAME[lv] + '</span>' : '') + '</div>' +
+      '<div class="org-sum"><span class="s1">共 ' + fmtNum(o.count) + '\u00a0次</span>' +
+        '<span class="s2">合计 ' + fmtNum(o.eqMl) + '\u00a0ml</span></div>' +
+      '<div class="org-meta">' + meta + '</div>' +
+      '<span class="org-chev">›</span>' +
     '</div>';
   }).join('');
-}
-
-function buildYearChart(byYear){
-  const years = Object.keys(byYear).sort((a, b) => a - b);
-  if(!years.length) return '';
-  const maxVal = Math.max.apply(null, years.map(y => Math.max(byYear[y].count, 1)));
-  let sumCount = 0, sumMl = 0;
-  years.forEach(y => { sumCount += byYear[y].count; sumMl += byYear[y].eqMl; });
-
-  const W = 320, H = 150, padL = 6, padR = 6, padT = 18, padB = 24;
-  const innerW = W - padL - padR, innerH = H - padT - padB;
-const gap = years.length > 12 ? 2 : 6;
-  const barW = Math.max(4, (innerW - gap * (years.length - 1)) / years.length);
-  let bars = '';
-  years.forEach((y, i) => {
-    const v = byYear[y].count;
-    const h = Math.max(2, innerH * (v / maxVal));
-    const x = padL + i * (barW + gap);
-    const yTop = padT + innerH - h;
-    bars += '<rect x="' + x.toFixed(1) + '" y="' + yTop.toFixed(1) + '" width="' + barW.toFixed(1) +
-      '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, barW / 2).toFixed(1) + '" fill="url(#barGrad)"/>';
-    bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (yTop - 4).toFixed(1) +
-      '" text-anchor="middle" font-size="8" style="fill:var(--brand-text2)">' + v + '</text>';
-    bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) +
-      '" text-anchor="middle" font-size="8" style="fill:var(--brand-text3)">' + String(y).slice(2) + '</text>';
-  });
-  return '<div style="background:var(--brand-cardbg);border:1px solid var(--brand-line);border-radius:14px;padding:10px 8px 4px;margin-bottom:12px">' +
-'<div class="muted" style="margin:0 4px 4px">年度献血次数（次 / 年）</div>' +
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' +
-      '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" style="stop-color:var(--brand-fill1)"/>' +
-        '<stop offset="100%" style="stop-color:var(--brand-fill2)"/></linearGradient></defs>' +
-      '<line x1="' + padL + '" y1="' + (padT + innerH) + '" x2="' + (W - padR) + '" y2="' + (padT + innerH) +
-        '" style="stroke:var(--brand-line)" stroke-width="1"/>' +
-      bars +
-    '</svg>' +
-    '<div class="muted" style="margin:2px 6px 4px">合计 ' + sumCount + ' 条｜等效 ' + fmtNum(sumMl) + ' ml</div>' +
-  '</div>';
 }
 
 function renderYears(){
   const s = computeStats();
-  $('yearChart').innerHTML = buildYearChart(s.byYear);
   const years = Object.keys(s.byYear).sort((a, b) => b - a);
   if(!years.length){ $('yearList').innerHTML = '<div class="empty">暂无年度数据</div>'; return; }
-$('yearList').innerHTML = years.map(y => {
-    const v = s.byYear[y];
-    return '<div class="org-item">' +
+  $('yearSum').innerText = '共 ' + years.length + ' 个年度 · ' + s.totalCount + ' 次 · 点开查看明细';
+  /* 条形长度就是当年次数占最多年份的比例，比另起一张图表省地方也不再重复一遍数字 */
+  const maxCount = Math.max.apply(null, years.map(y => Math.max(s.byYear[y].count, 1)));
+  $('yearList').innerHTML = years.map(y => {
+const v = s.byYear[y];
+    const meta = metaSegs(v.blood, v.plate);
+    const w = Math.max(6, Math.round(v.count / maxCount * 100));
+    return '<div class="org-item drillable" data-drill-year="' + y + '">' +
       '<div class="org-name">' + y + ' 年</div>' +
-      '<div class="org-row">献血 ' + v.count + ' 次｜全血 ' + fmtNum(v.blood) + ' ml｜血小板 ' + fmtNum(v.plate) + ' 治疗量</div>' +
-      '<div class="org-row">等效 ' + fmtNum(v.eqMl) + ' ml</div>' +
+      '<div class="org-sum"><span class="s1">共 ' + fmtNum(v.count) + '\u00a0次</span>' +
+        '<span class="s2">合计 ' + fmtNum(v.eqMl) + '\u00a0ml</span></div>' +
+      '<div class="org-meta">' + meta + '</div>' +
+      (years.length > 1 ? '<div class="org-bar"><i style="width:' + w + '%"></i></div>' : '') +
+      '<span class="org-chev">›</span>' +
     '</div>';
   }).join('');
 }
@@ -1513,11 +2173,11 @@ $('yearList').innerHTML = years.map(y => {
 /* ---- 记录表单 ---- */
 function fillStationSelect(selected){
   const stations = stationOptions();
-  $('recStation').innerHTML = '<option value="">-- 手动输入新血站 --</option>' +
+  $('recStation').innerHTML = '<option value="">＋ 新血站</option>' +
     stations.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('');
   const target = String(selected || '').trim();
   if(target && stations.indexOf(target) !== -1){ $('recStation').value = target; $('recStationNew').value = ''; }
-  else{ $('recStation').value = ''; $('recStationNew').value = target; }
+else{ $('recStation').value = ''; $('recStationNew').value = target; }
   syncStationRow();
 }
 /* 选了已有血站就不再显示手动输入框，避免两个地方都能填 */
@@ -1530,14 +2190,34 @@ const row = $('stationNewRow');
 const formStation = () => $('recStation').value || $('recStationNew').value.trim();
 
 function openRecForm(rec){
-  $('formTitle').innerText = rec ? '编辑献血记录' : '新增献血记录';
+  $('recTitle').innerText = rec ? '编辑献血记录' : '新增献血记录';
   $('recDate').value = rec ? rec.date : fmtDate(todayStart());
   $('recType').value = rec ? rec.type : 'full';
   $('recVal').value = rec ? rec.val : '';
   $('recWarn').innerText = '';
   fillStationSelect(rec ? rec.place : '');
   $('recDate').dataset.editId = rec ? rec.id : '';
+  syncDateField();
+  $('formDelRow').style.display = rec ? '' : 'none';
+  syncValLabel();
   showView('form');
+  $('recTitle').innerText = rec ? '编辑献血记录' : '新增献血记录';
+}
+
+/* 表单里的日期只露 yyyy-mm-dd，原生日历藏在后面：点这里弹日历，选完回填文字 */
+const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10.5h16"/></svg>';
+function syncDateField(){
+  const box = $('recDateShow');
+  if(!box) return;
+  const v = $('recDate').value;
+  box.innerHTML = '<span>' + (v || '选择日期') + '</span>' + CAL_ICON;
+}
+
+/* 数值的单位跟着类型走，标签里不再写一长串说明 */
+function syncValLabel(){
+  const plate = $('recType').value === 'plate';
+  $('recValLabel').innerText = plate ? '数值（治疗量）' : '数值（ml）';
+  $('recVal').placeholder = plate ? '如 1.5' : '如 400';
 }
 
 function recordWarnings(editId, dateStr, type, val, place){
@@ -1547,10 +2227,11 @@ function recordWarnings(editId, dateStr, type, val, place){
   if(dt > todayStart()) warns.push('⚠ 日期晚于今天，请确认是否填错');
   if(!(val > 0)) warns.push('⚠ 数值需大于 0');
   if(type === 'full' && val > 0 && val < CONFIG.fullMlPerTime) warns.push('⚠ 全血不足 ' + CONFIG.fullMlPerTime + 'ml，通常不计 1 次');
-  if(type === 'plate' && val > 2) warns.push('⚠ 单次血小板超过 2 治疗量，请核对');
+  if(type === 'full' && val > 400) warns.push('⚠ 单次全血一般不超过 400ml，请核对是否多填了一位数');
+if(type === 'plate' && val > 2) warns.push('⚠ 单次血小板超过 2 治疗量，请核对');
 const others = state.records.filter(r => r.id !== editId);
   const sameDay = others.filter(r => r.date === dateStr && String(r.place || '').trim() === place);
-  if(sameDay.length) warns.push('⚠ 同日同站已有记录，疑似重复录入');
+if(sameDay.length) warns.push('⚠ 同日同站已有记录，疑似重复录入');
   const otherStation = others.filter(r => r.date === dateStr && String(r.place || '').trim() !== place);
   if(otherStation.length) warns.push('ℹ️ 该日期在其他血站也有记录：' + otherStation.map(r => r.place).join('、'));
 
@@ -1559,12 +2240,12 @@ const others = state.records.filter(r => r.id !== editId);
   if(prev){
     const gap = diffDays(dt, parseDate(prev.date));
     let need = 0, text = '';
-    if(prev.type === 'full' && type === 'full'){ need = CONFIG.intervals.fullAfterFull; text = '全血→全血'; }
-    else if(prev.type === 'plate' && type === 'plate'){ need = CONFIG.intervals.plateAfterPlate; text = '血小板→血小板'; }
-    else if(prev.type === 'full'){ need = CONFIG.intervals.plateAfterFull; text = '全血→血小板'; }
-    else{ need = CONFIG.intervals.fullAfterPlate; text = '血小板→全血'; }
-if(gap < need) warns.push('⚠ 距上次献血（' + prev.date + '）仅 ' + gap + ' 天，' + text + ' 参考间隔 ≥' + need + ' 天');
-  }
+    if(prev.type === 'full' && type === 'full'){ need = CONFIG.intervals.fullAfterFull; text = '两次全血之间'; }
+    else if(prev.type === 'plate' && type === 'plate'){ need = CONFIG.intervals.plateAfterPlate; text = '两次血小板之间'; }
+    else if(prev.type === 'full'){ need = CONFIG.intervals.plateAfterFull; text = '全血之后献血小板'; }
+else{ need = CONFIG.intervals.fullAfterPlate; text = '血小板之后献全血'; }
+if(gap < need) warns.push('⚠ 距上次献血（' + prev.date + '）' + gap + ' 天，' + text + '参考需满 ' + need + ' 天');
+}
 
   if(type === 'plate'){
     const from = new Date(dt.getFullYear() - 1, dt.getMonth(), dt.getDate());
@@ -1577,17 +2258,17 @@ if(gap < need) warns.push('⚠ 距上次献血（' + prev.date + '）仅 ' + gap
       warns.push('⚠ 截至该日期近 12 个月血小板将达 ' + (in12.length + 1) + ' 次，超过 ' + CONFIG.plateYearLimit + ' 次上限');
     const ml = round2((in12.reduce((sum, r) => sum + (Number(r.val) || 0), 0) + (val || 0)) * CONFIG.plateMlPerUnit);
     if(ml > CONFIG.plateYearMlLimit)
-      warns.push('⚠ 截至该日期近 12 个月血小板估算 ' + fmtNum(ml) + 'ml，超过 ' + CONFIG.plateYearMlLimit + 'ml');
+      warns.push('⚠ 截至该日期近 12 个月血小板估算 ' + fmtNum(ml) + '\u00a0ml，超过 ' + CONFIG.plateYearMlLimit + '\u00a0ml');
   }
   return warns;
 }
 function updateRecWarn(){
   const raw = $('recVal').value;
   const warns = recordWarnings($('recDate').dataset.editId || '', $('recDate').value, $('recType').value,
-    Number(raw), formStation());
+Number(raw), formStation());
 /* 数值还没填时不提示“需大于 0”，等用户开始输入再校验 */
   const shown = raw === '' ? warns.filter(w => w.indexOf('数值需大于 0') === -1) : warns;
-  $('recWarn').innerText = shown.join('\n');
+$('recWarn').innerText = shown.join('\n');
 }
 
 async function saveRecord(){
@@ -1606,17 +2287,22 @@ async function saveRecord(){
     if(!ok) return;
   }
 
+  const prevValid = validGoldIds();
   if(editId){
     const idx = state.records.findIndex(r => r.id === editId);
     if(idx >= 0) state.records[idx] = { id: editId, date, type, val, place };
   }else{
-    state.records.push({ id: genId(), date, type, val, place });
+state.records.push({ id: genId(), date, type, val, place });
 }
   saveArchive();
   refreshFilters();
   renderHome();
-  switchTab('list');
-  showToast(editId ? '已保存修改' : '已新增记录', 'success');
+switchTab('list');
+  const lost = goldLostMsg(prevValid);
+  const afterMl = computeStats().totalEqMl;
+  showToast((lost ? '⚠ ' + lost + ' 金奖已不足 8,000 ml，不再计入扣减 · ' :
+      (editId ? '已保存修改 · ' : '已新增记录 · ')) +
+    '献血总量 ' + fmtNum(afterMl) + ' ml', lost ? 'error' : 'success', lost ? 4200 : 2600);
 }
 
 async function deleteRecord(id){
@@ -1630,31 +2316,56 @@ async function deleteRecord(id){
     okText: '删除', danger: true
   });
   if(!ok) return;
+  const prevValid = validGoldIds();
+  const beforeMl = computeStats().totalEqMl;
   state.records.splice(idx, 1);
   saveArchive();
   refreshFilters();
   renderHome();
   switchTab('list');
+  const lost = goldLostMsg(prevValid);
+  const afterMl = computeStats().totalEqMl;
   showUndo('已删除 ' + rec.date + ' 的记录', () => {
-    state.records.splice(Math.min(idx, state.records.length), 0, rec);
+state.records.splice(Math.min(idx, state.records.length), 0, rec);
     saveArchive();
     refreshFilters();
     renderHome();
     switchTab('list');
     showToast('已恢复', 'success');
   });
+  showToast('已删除 · 总量 ' + fmtNum(beforeMl) + '→' + fmtNum(afterMl) + ' ml' +
+    (lost ? '\n' + lost + ' 金奖不再计入扣减' : ''), lost ? 'error' : 'success', lost ? 4000 : 2400);
 }
 
 /* ---- 批量导入 ---- */
 function openBatch(){
   UI.batch = { rows: [], total: 0, groups: 0, checks: [] };
-  $('batchText').value = '';
+$('batchText').value = '';
 $('batchList').innerHTML = '';
   $('batchSummary').style.display = 'none';
   $('batchActions').style.display = 'none';
   $('batchDup').checked = false;
   showView('batch');
 }
+/* 示例不再占着输入框：框留空，点一下把示例填进去并直接预览 */
+const SAMPLE_TEXT = [
+  '2024-06-18 全血 400ml 市中心血站',
+  '2024-08-02 血小板 1.5 市中心血站',
+  '某市中心血站',
+  '2023-11-20 全血 400ml'
+].join('\n');
+async function fillSample(){
+  /* 已经有内容时先问一声，别把用户粘的东西冲掉 */
+  if($('batchText').value.trim()){
+    const ok = await confirmDialog({
+      title: '替换当前内容？', html: '输入框里已经有内容，填入示例会把它替换掉。', okText: '替换', danger: true
+});
+    if(!ok) return;
+  }
+  $('batchText').value = SAMPLE_TEXT;
+  previewBatch();
+}
+
 function previewBatch(){
   const lines = ($('batchText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if(!lines.length) return showToast('请先粘贴或选择内容', 'warn');
@@ -1671,11 +2382,13 @@ function renderBatchPreview(){
   const sum = $('batchSummary');
   sum.style.display = 'block';
   let html = '共 ' + UI.batch.total + ' 行' + (UI.batch.groups ? '（识别到 ' + UI.batch.groups + ' 个血站分组）' : '') +
-    '：可导入 <b>' + okRows.length + '</b> 条（疑似重复 ' + dups.length + ' 条），无法识别 ' + bad.length + ' 行。';
-  if(UI.batch.checks.length){
+    '：可导入 <b>' + okRows.length + '</b> 次' +
+    (dups.length ? '（' + dups.length + ' 次疑似重复，默认跳过）' : '') +
+    (bad.length ? '，无法识别 ' + bad.length + ' 行' : '') + '。';
+if(UI.batch.checks.length){
 html += '<div style="margin-top:8px">' + UI.batch.checks.map(c =>
-      '<div style="color:' + (c.ok ? '#166534' : '#b91c1c') + '">' + (c.ok ? '✓ ' : '⚠ ') +
-      esc(c.name) + '：截图标注 ' + c.expect + ' 次，识别到 ' + c.actual + ' 条' +
+'<div style="color:' + (c.ok ? '#166534' : '#b91c1c') + '">' + (c.ok ? '✓ ' : '⚠ ') +
+      esc(c.name) + '：截图标注 ' + c.expect + ' 次，识别到 ' + c.actual + ' 次' +
       (c.ok ? '' : '（对不上，请检查是否漏行）') + '</div>').join('') + '</div>';
   }
   sum.innerHTML = html;
@@ -1689,29 +2402,31 @@ html += '<div style="margin-top:8px">' + UI.batch.checks.map(c =>
     if(r.dateGuessed){
       const from = r.yearFrom || '', to = r.date.slice(0, 4);
       badges = '<span class="batch-badge batch-dup">' +
-        (from && from !== to ? '年份已补全 ' + esc(from) + '→' + to : '日期已补全·请核对') + '</span>' + badges;
+        (from && from !== to ? '年份已补全 ' + esc(from) + '→' + to : '日期已补全 · 请核对') + '</span>' + badges;
     }
-    if(r.autoFrom){
+if(r.autoFrom){
       badges = '<span class="batch-fix-auto">已自动改为 ' + esc(r.date) + '</span>' +
-'<span style="font-size:11px;color:var(--brand-text3)">原 ' + esc(r.autoFrom) + '</span>' +
+'<span style="font-size:var(--fs-1);color:var(--brand-text3)">原 ' + esc(r.autoFrom) + '</span>' +
         '<button class="batch-fix" data-revert="' + i + '">还原</button>' + badges;
     }
     if(r.orderWarn){
-      badges = '<span class="batch-badge batch-dup">顺序异常·请核对日期</span>' + badges +
+      badges = '<span class="batch-badge batch-dup">顺序异常 · 请核对日期</span>' + badges +
         (r.suggestDate ? '<button class="batch-fix" data-fix="' + i + '">改为 ' + esc(r.suggestDate) + '</button>' : '');
     }
     return '<div class="batch-item">' + (i + 1) + '. ' + esc(r.date) + ' ' +
-      (r.type === 'full' ? '全血 ' + fmtNum(r.val) + 'ml' : '血小板 ' + fmtNum(r.val) + ' 治疗量') +
-      '｜' + esc(r.place) + badges + '</div>';
+      (r.type === 'full' ? '全血 ' + fmtNum(r.val) + '\u00a0ml' : '血小板 ' + fmtNum(r.val) + '\u00a0治疗量') +
+      ' · ' + esc(r.place) + badges + '</div>';
   }).join('');
 
   $('batchActions').style.display = okRows.length ? 'block' : 'none';
+  /* 没有疑似重复时，这个勾选框只会让人以为有重复 */
+  $('batchDupRow').style.display = dups.length ? 'flex' : 'none';
   updateBatchBtn();
 }
 function updateBatchBtn(){
   const includeDup = $('batchDup').checked;
   const n = UI.batch.rows.filter(r => r.ok && (includeDup || !r.dup)).length;
-  $('btnConfirmBatch').innerText = '确认导入 ' + n + ' 条';
+  $('btnConfirmBatch').innerText = '确认导入 ' + n + ' 次';
 }
 function revertBatchRow(i){
   const r = UI.batch.rows[i];
@@ -1745,64 +2460,79 @@ saveArchive();
   refreshFilters();
   renderHome();
   switchTab('list');
-  showToast('已导入 ' + rows.length + ' 条记录', 'success');
+  showToast('已导入 ' + rows.length + ' 次', 'success');
 }
 
 /* =====================================================================
-   模块 9｜界面：荣誉登记
+   模块 9｜界面：荣誉与评奖
    ===================================================================== */
 function renderAwards(){
   const s = computeStats();
   UI.pending = pendingBatches();
 
-  let tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml（累计等效 ' + fmtNum(s.totalEqMl) +
-    ' ml，已登记金奖 ' + s.goldCnt + ' 次，每次扣 8000 ml）。';
-  tip += UI.pending.length
-    ? '\n有 ' + UI.pending.length + ' 个已截止批次达标但未登记，最早是 ' + UI.pending[0].batch +
-      '（' + AWARD_NAME[UI.pending[0].ctx.level] + '）。'
-    : '\n目前没有待登记批次，新的批次会在结束年 12-31 过后出现。';
+  /* 没扣减时两个数完全一样，括号再写一遍就是重复，只在真扣过金奖时才说明 */
+  let tip = '当前评奖可用 ' + fmtNum(s.awardMl) + ' ml';
+  if(s.goldValid > 0){
+    tip += '（献血总量 ' + fmtNum(s.totalEqMl) + ' ml · 已扣 ' + s.goldValid + ' 次金奖 × 8,000 ml）';
+  }
+  tip += '。';
   $('awardTip').innerText = tip;
+
+  const issues = awardIssues();
+  const warnEl = $('awardWarn');
+  if(issues.length){
+    warnEl.innerHTML = '⚠ ' + issues.map(x => esc(x.batch) + ' ' + AWARD_NAME[x.level]).join('、') +
+      ' · 累计不足，请核对献血记录或修正登记。';
+    warnEl.style.display = '';
+  }else{
+    warnEl.style.display = 'none';
+warnEl.innerHTML = '';
+  }
+
+  $('btnRegNext').style.display = UI.pending.length ? '' : 'none';
 
   $('pendingList').innerHTML = UI.pending.length
     ? UI.pending.map((m, i) => {
         const c = m.ctx;
         return '<div class="miss-item">' +
-          '<div class="miss-head">' + esc(m.batch) + '（截止 ' + fmtDate(c.cutoff) + '）　' +
-            '<span class="tag tag-' + c.level + '">' + AWARD_NAME[c.level] + '</span></div>' +
-          '<div>累计等效 ' + fmtNum(c.eqMl) + ' ml</div>' +
-          (c.priorGolds
-            ? '<div>扣此前 ' + c.priorGolds + ' 次金奖（每次 8000 ml）后有效 ' + fmtNum(c.effective) + ' ml</div>'
-            : '') +
-          '<button class="btn-primary btn-sm" style="margin-top:8px" data-reg="' + i + '">登记这条</button>' +
+          '<div class="miss-body">' +
+            '<div class="miss-head">' + esc(m.batch) +
+              '<span class="tag tag-' + c.level + '">' + AWARD_NAME[c.level] + '</span></div>' +
+            '<div>献血总量 ' + fmtNum(c.eqMl) + ' ml</div>' +
+            (c.priorGolds
+              ? '<div>扣此前 ' + c.priorGolds + ' 次金奖后有效 ' + fmtNum(c.effective) + ' ml</div>'
+              : '') +
+          '</div>' +
+          '<div class="miss-foot"><button class="btn-primary btn-sm" data-reg="' + i + '">登记这条</button></div>' +
         '</div>';
       }).join('')
     : '<div class="empty" style="padding:14px 0">没有待登记的批次</div>';
 
   const list = state.awards.slice().sort((a, b) =>
     batchStartYear(a.batch) - batchStartYear(b.batch) || (AWARD_ORDER[a.level] || 0) - (AWARD_ORDER[b.level] || 0));
-  if(!list.length){
+if(!list.length){
     $('awardList').innerHTML = '<div class="empty" style="padding:14px 0">还没有登记过荣誉</div>';
     return;
   }
+  const validIds = validGoldIds();
   const counts = { copper: 0, silver: 0, gold: 0, lifetime: 0 };
   list.forEach(a => counts[a.level]++);
   $('awardList').innerHTML =
-    '<div class="muted" style="margin:4px 0 6px">已登记：' +
-      '<span class="lv-copper">铜 ' + counts.copper + '</span>｜' +
-'<span class="lv-silver">银 ' + counts.silver + '</span>｜' +
-      '<span class="lv-gold">金 ' + counts.gold + '</span>｜' +
-      '<span class="lv-lifetime">终身 ' + counts.lifetime + '</span></div>' +
+    '<div class="muted" style="margin:4px 0 6px">已登记：铜 ' + counts.copper +
+      ' · 银 ' + counts.silver + ' · 金 ' + counts.gold + ' · 终身 ' + counts.lifetime + '</div>' +
     list.map(a => {
       const life = a.level === 'lifetime';
-      return '<div class="award-item">' +
-        '<div><b>' + esc(a.batch) + '</b> <span class="tag tag-' + a.level + '">' + AWARD_NAME[a.level] + '</span>' +
-          (a.applyStation ? '<div class="muted">申报血站：' + esc(a.applyStation) + '</div>' : '') + '</div>' +
-        (life
-          ? '<span class="muted">自动生成</span>'
-          : '<div class="record-ops">' +
-              '<button class="btn-ghost btn-sm" data-station="' + esc(a.id) + '">改血站</button>' +
-              '<button class="btn-outline-danger btn-sm" data-award-del="' + esc(a.id) + '">删除</button>' +
-            '</div>') +
+      const badRow = issues.some(x => x.id === a.id);
+      return '<div class="award-item" data-award="' + esc(a.id) + '">' +
+        '<div class="award-main">' +
+          '<div class="award-head"><b>' + esc(a.batch) + '</b>' +
+            '<span class="tag tag-' + a.level + '">' + AWARD_NAME[a.level] + '</span></div>' +
+          (life
+            ? '<div class="muted">按规则自动生成</div>'
+            : (a.applyStation ? '<div class="muted">申报血站：' + esc(a.applyStation) + '</div>' : '')) +
+(badRow ? '<div class="award-note">⚠ 累计不足</div>' : '') +
+        '</div>' +
+        '<span class="chev">›</span>' +
       '</div>';
     }).join('');
 }
@@ -1824,13 +2554,13 @@ async function registerBatch(index){
   const stations = stationChoices(item.batch);
   if(!stations.length) return showToast('该批次没有可选的申报血站', 'warn');
   const badges = stationBadges();
-  const html = '<div style="font-size:13px;line-height:1.8">' +
+  const html = '<div style="font-size:var(--fs-3);line-height:1.8">' +
       '批次：<b>' + esc(item.batch) + '</b><br>' +
       '奖项：<b class="lv-' + ctx.level + '">' + AWARD_NAME[ctx.level] + '</b>（按最高达标等级，不可修改）<br>' +
-      '截至 ' + fmtDate(ctx.cutoff) + ' 有效 ' + fmtNum(ctx.effective) + ' ml（批次内累计等效 ' + fmtNum(ctx.eqMl) + ' ml）' +
-    '</div>' +
+      '截至 ' + fmtDate(ctx.cutoff) + ' 有效 ' + fmtNum(ctx.effective) + ' ml（批次内献血总量 ' + fmtNum(ctx.eqMl) + ' ml）' +
+'</div>' +
     '<div class="muted" style="margin-top:10px">选择本次申报血站（只能选一家）</div>' +
-    '<select id="regStation" class="filter-bar" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
+    '<select id="regStation" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
       stations.map(s => '<option value="' + esc(s) + '">' + esc(s + (badges[s] ? '（此前申报' + AWARD_NAME[badges[s]] + '）' : '')) + '</option>').join('') +
 '</select>';
   const ok = await confirmDialog({ title: '登记 ' + item.batch + ' ' + AWARD_NAME[ctx.level], html, okText: '确认登记' });
@@ -1838,14 +2568,19 @@ async function registerBatch(index){
   const sel = $('regStation');
   const station = sel ? String(sel.value || '').trim() : '';
   if(!station) return showToast('请选择申报血站', 'warn');
+  if(ctx.level === 'gold' && ctx.eqMl < CONFIG.award.gold.ml){
+    return showToast('截至该批次截止日累计仅 ' + fmtNum(ctx.eqMl) + ' ml，不足 8,000 ml，不能登记金奖', 'error');
+  }
   if(state.awards.some(a => a.level !== 'lifetime' && String(a.batch).trim() === item.batch))
     return showToast('该批次已登记过', 'warn');
-  state.awards.push({ id: genId(), batch: item.batch, level: ctx.level, applyStation: station });
+  const beforeAwardMl = computeStats().awardMl;
+state.awards.push({ id: genId(), batch: item.batch, level: ctx.level, applyStation: station });
   syncLifetime(false);
   saveArchive();
   renderHome();
   renderAwards();
-  showToast('已登记 ' + item.batch + ' ' + AWARD_NAME[ctx.level], 'success');
+  showToast('已登记 ' + item.batch + ' ' + AWARD_NAME[ctx.level] + ' · 评奖可用 ' +
+    fmtNum(beforeAwardMl) + '→' + fmtNum(computeStats().awardMl) + ' ml', 'success', 3600);
 }
 
 async function registerNext(){
@@ -1857,6 +2592,82 @@ async function registerNext(){
   registerBatch(0);
 }
 
+let editingAwardId = null;
+let editingAwardLife = false;
+
+let awardListScroll = 0;
+function showAwardPage(edit){
+  const body = document.querySelector('#awardModal .m-body');
+  if(edit){
+    awardListScroll = body ? body.scrollTop : 0;
+    $('viewAwardList').style.display = 'none';
+    $('viewAwardEdit').style.display = '';
+    $('awardTitle').textContent = editingAwardLife ? '荣誉详情' : '编辑荣誉';
+$('btnAwardBack').style.display = '';
+    $('awardFootClose').style.display = 'none';
+    if(body) body.scrollTop = 0;
+  }else{
+    $('viewAwardEdit').style.display = 'none';
+    $('viewAwardList').style.display = '';
+    $('awardTitle').textContent = '荣誉与评奖';
+    $('btnAwardBack').style.display = 'none';
+    $('awardFootClose').style.display = '';
+    if(body) body.scrollTop = awardListScroll;
+  }
+}
+
+function backToAwards(){
+  showAwardPage(false);
+  renderAwards();
+}
+
+function openAwardEdit(id){
+  const a = state.awards.find(x => x.id === id);
+  if(!a) return;
+  const life = a.level === 'lifetime';
+  editingAwardId = id;
+  editingAwardLife = life;
+  $('aeStationRow').style.display = life ? 'none' : '';
+  $('aeBatch').textContent = a.batch;
+  $('aeLevel').innerHTML = '<span class="tag tag-' + a.level + '">' + AWARD_NAME[a.level] + '</span>';
+  const stations = life ? [] : stationChoices(a.batch);
+  const cur = String(a.applyStation || '').trim();
+  if(cur && stations.indexOf(cur) === -1) stations.unshift(cur);
+const sel = $('aeStation');
+  sel.innerHTML = stations.length
+    ? stations.map(x => '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('')
+    : '<option value="">（没有可选的献血站点）</option>';
+  sel.disabled = life || !stations.length;
+  /* 终身荣誉奖是规则算出来的，不进编辑：只让人看，不给改也不给删 */
+  $('btnSaveAward').style.display = life ? 'none' : '';
+  $('btnCancelAward').style.display = life ? 'none' : '';
+  $('awardDelRow').style.display = life ? 'none' : 'flex';
+  $('aeHint').textContent = life
+    ? '金奖满 3 次时按规则自动生成，献血量不足会自动消失。'
+    : '批次和奖项由献血记录决定，这里只改申报血站。';
+  showAwardPage(true);
+}
+
+function saveAwardEdit(){
+  const a = state.awards.find(x => x.id === editingAwardId);
+  if(!a) return backToAwards();
+  const sel = $('aeStation');
+  const val = sel && !sel.disabled ? String(sel.value || '').trim() : String(a.applyStation || '').trim();
+  if(!val) return showToast('请选择申报血站', 'warn');
+  if(val !== a.applyStation){
+    a.applyStation = val;
+    saveArchive();
+showToast('已保存申报血站', 'success');
+  }
+  backToAwards();
+}
+
+async function delAwardFromEdit(){
+  if(!editingAwardId) return backToAwards();
+  const done = await deleteAward(editingAwardId);
+  if(done) backToAwards();
+}
+
 async function changeAwardStation(id){
   const a = state.awards.find(x => x.id === id);
 if(!a) return;
@@ -1864,12 +2675,12 @@ if(!a) return;
   const cur = String(a.applyStation || '').trim();
   if(cur && stations.indexOf(cur) === -1) stations.unshift(cur);
   if(!stations.length) return showToast('没有可选血站', 'warn');
-  const html = '<div style="font-size:13px">' + esc(a.batch) + '｜' + AWARD_NAME[a.level] + '</div>' +
+  const html = '<div style="font-size:var(--fs-3)">' + esc(a.batch) + ' · ' + AWARD_NAME[a.level] + '</div>' +
     '<div class="muted" style="margin-top:10px">修改申报血站（等级不可修改）</div>' +
     '<select id="regStation" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--brand-line2)">' +
       stations.map(s => '<option value="' + esc(s) + '"' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>').join('') +
     '</select>';
-  const ok = await confirmDialog({ title: '修改申报血站', html, okText: '保存' });
+const ok = await confirmDialog({ title: '修改申报血站', html, okText: '保存' });
   if(!ok) return;
   const sel = $('regStation');
   if(!sel) return;
@@ -1882,19 +2693,26 @@ if(!a) return;
 
 async function deleteAward(id){
 const a = state.awards.find(x => x.id === id);
-  if(!a) return;
+  if(!a) return false;
   const ok = await confirmDialog({
     title: '删除荣誉记录',
     html: '确定删除 ' + esc(a.batch) + ' ' + AWARD_NAME[a.level] + '？<br>该批次会回到待登记列表；金奖不足 3 次时终身荣誉奖会自动移除。',
     okText: '删除', danger: true
   });
-  if(!ok) return;
+  if(!ok) return false;
+  const beforeMl = computeStats().awardMl;
   state.awards = state.awards.filter(x => x.id !== id);
   syncLifetime(false);
   saveArchive();
   renderAwards();
   renderHome();
-  showToast('已删除', 'success');
+  const afterMl = computeStats().awardMl;
+  showToast('已删除 ' + a.batch + ' ' + AWARD_NAME[a.level] + ' · ' +
+    (Math.abs(afterMl - beforeMl) < 0.01
+      ? '评奖可用仍为 ' + fmtNum(afterMl) + ' ml（这次荣誉原本没计入扣减）'
+      : '评奖可用 ' + fmtNum(beforeMl) + '→' + fmtNum(afterMl) + ' ml') +
+' · 献血总量不变', 'success', 3800);
+  return true;
 }
 
 function toggleAllBatches(){
@@ -1903,7 +2721,7 @@ function toggleAllBatches(){
   if(!open){
     box.style.display = 'none';
     box.innerHTML = '';
-    $('allToggle').innerText = '📋 已截止但未达门槛的批次 ▸';
+    $('allToggle').classList.remove('open');
     return;
   }
   /* 已登记的在“已登记荣誉”里、达标的在“待登记批次”里，这里只补未达门槛的 */
@@ -1911,10 +2729,10 @@ function toggleAllBatches(){
   box.innerHTML = rows.length
     ? rows.map(r => {
         const c = r.ctx;
-        return '<div class="miss-item dim">' +
-          '<div class="miss-head">' + esc(r.batch) + '（截止 ' + fmtDate(c.cutoff) + '）　' +
-            '<span class="muted">未达门槛</span></div>' +
-          '<div>累计等效 ' + fmtNum(c.eqMl) + ' ml</div>' +
+        return '<div class="rule-item">' +
+          '<div class="rule-head"><b>' + esc(r.batch) + '</b>' +
+            '<span>未达门槛</span></div>' +
+          '<div>献血总量 ' + fmtNum(c.eqMl) + ' ml</div>' +
           (c.priorGolds
             ? '<div>扣此前 ' + c.priorGolds + ' 次金奖后有效 ' + fmtNum(c.effective) + ' ml</div>'
             : '') +
@@ -1922,32 +2740,37 @@ function toggleAllBatches(){
         '</div>';
       }).join('')
     : '<div class="muted">没有未达门槛的已截止批次。</div>';
-  box.style.display = 'block';
-  $('allToggle').innerText = '📋 已截止但未达门槛的批次 ▾';
+box.style.display = 'block';
+  $('allToggle').classList.add('open');
 }
 
 /* =====================================================================
-   模块 10｜界面：数据与备份
+   模块 10｜界面：备份与恢复
    ===================================================================== */
+function refreshArchiveSize(){
+  const el = $('archiveSize');
+  if(!el) return;
+  const bytes = new Blob([archiveJson()]).size;
+  el.innerHTML = state.records.length + '\u00a0次献血 · ' + state.awards.length +
+    '\u00a0条荣誉 · <span class="nw">备份约 ' + (bytes / 1024).toFixed(1) + '\u00a0KB</span>';
+}
+
 function openData(){
-  $('importText').value = '';
-const bytes = new Blob([archiveJson()]).size;
-  $('archiveSize').innerText = '当前档案：记录 ' + state.records.length + ' 条、荣誉 ' + state.awards.length +
-    ' 条，约 ' + (bytes / 1024).toFixed(1) + ' KB';
-  openModal('dataModal');
+  openSettings();
+  showSettingsPage('data');
 }
 
 function exportJson(){
   const name = 'blood-honor-' + fmtDate(todayStart()) + '.json';
-  if(downloadFile(name, archiveJson(), 'application/json;charset=utf-8')) showToast('已导出 ' + name, 'success');
+if(downloadFile(name, archiveJson(), 'application/json;charset=utf-8')) showToast('已导出 ' + name, 'success');
 }
 function exportCsv(){
   const cell = v => {
     const s = String(v == null ? '' : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
-  const rows = [['日期', '类型', '数值', '单位', '血站', '等效ml']];
-  state.records.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
+  const rows = [['日期', '类型', '数值', '单位', '血站', '献血总量ml']];
+state.records.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
     rows.push([r.date, r.type === 'full' ? '全血' : '血小板', fmtNum(r.val),
       r.type === 'full' ? 'ml' : '治疗量', r.place || '', fmtNum(recEqMl(r))]);
   });
@@ -1956,19 +2779,19 @@ function exportCsv(){
 if(downloadFile(name, csv, 'text/csv;charset=utf-8')) showToast('已导出 ' + name, 'success');
 }
 
-async function importArchiveText(text){
-  if(!text || !text.trim()) return showToast('请先选择文件或粘贴备份内容', 'warn');
+async function importArchiveText(text, mode){
+  if(!text || !text.trim()) return showToast('这个文件是空的，换一份备份试试', 'warn');
+  mode = mode === 'merge' ? 'merge' : 'replace';
   const built = buildImportedArchive(text);
   if(built.error) return showToast(built.error, 'error');
-  const incoming = built.archive;
-  const mode = $('importMode').value;
+const incoming = built.archive;
 
   if(mode === 'merge'){
     const ok = await confirmDialog({
       title: '合并导入',
-      html: '备份里：记录 ' + incoming.records.length + ' 条、荣誉 ' + incoming.awards.length + ' 条。<br>' +
-        '将只补充当前档案没有的内容，重复的自动跳过，现有数据不会被删除。',
-      okText: '开始合并'
+      html: '备份里：记录 ' + incoming.records.length + ' 次 · 荣誉 ' + incoming.awards.length + ' 条。<br>' +
+        '只补本机没有的记录，重复的自动跳过，现有数据不会删除。',
+okText: '开始合并'
     });
     if(!ok) return;
     const added = mergeArchive(state, incoming);
@@ -1979,18 +2802,18 @@ async function importArchiveText(text){
     renderHome();
     if($('recordModal').classList.contains('show')) switchTab('list');
     openData();
-    showToast('合并完成：新增记录 ' + added.addRec + ' 条、荣誉 ' + added.addAward + ' 条', 'success');
+    showToast('合并完成：新增记录 ' + added.addRec + ' 次 · 荣誉 ' + added.addAward + ' 条', 'success');
 return;
   }
 
   const ok = await confirmDialog({
     title: '覆盖导入',
-    html: '将用备份完整替换当前档案：<br>记录 ' + incoming.records.length + ' 条、荣誉 ' + incoming.awards.length + ' 条。<br><br>' +
-      '<b>当前档案（记录 ' + state.records.length + ' 条）会被覆盖且无法撤销。</b>',
+    html: '将用备份替换本机的全部数据：<br>记录 ' + incoming.records.length + ' 次 · 荣誉 ' + incoming.awards.length + ' 条。<br><br>' +
+      '<b>本机现有 ' + state.records.length + ' 次记录会被覆盖，无法撤销。</b>',
     okText: '确认覆盖', danger: true
   });
   if(!ok) return;
-  state = incoming;
+state = incoming;
   syncLifetime(false);
   saveArchive();
   UI.station = UI.year = UI.type = UI.keyword = '';
@@ -1998,14 +2821,14 @@ return;
   renderHome();
   if($('recordModal').classList.contains('show')) switchTab('list');
   openData();
-  showToast('已用备份覆盖当前档案', 'success');
+  showToast('已用备份覆盖本机数据', 'success');
 }
 
 async function clearAll(){
-  const ok1 = await confirmDialog({
+const ok1 = await confirmDialog({
     title: '清空全部数据',
-    html: '将清空所有献血记录、荣誉登记与基本信息。<br><br>' +
-      (state.records.length ? '当前有记录 ' + state.records.length + ' 条。' : '当前档案是空的。') +
+    html: '将清空所有献血记录、荣誉与基本信息。<br><br>' +
+      (state.records.length ? '本机现有 ' + state.records.length + ' 次记录。' : '本机还没有记录。') +
       '<br>建议先下载一份 JSON 备份。',
     okText: '下一步', danger: true
   });
@@ -2017,12 +2840,12 @@ state = { info: { nick: '', blood: '' }, records: [], awards: [] };
   UI.station = UI.year = UI.type = UI.keyword = '';
   refreshFilters();
   renderHome();
-  closeModal('dataModal');
+  closeModal('settingsModal');
   showToast('已清空当前数据', 'warn');
 }
 
 /* =====================================================================
-   模块 11｜界面：基本信息与说明
+模块 11｜界面：基本信息与说明
    ===================================================================== */
 function openProfile(){
   $('inputNick').value = state.info.nick || '';
@@ -2031,7 +2854,7 @@ function openProfile(){
 }
 function saveProfile(){
   state.info.nick = $('inputNick').value.trim();
-  state.info.blood = $('inputBlood').value.trim();
+state.info.blood = $('inputBlood').value.trim();
   saveArchive();
   closeModal('profileModal');
   renderHome();
@@ -2044,19 +2867,24 @@ function saveProfile(){
 function bind(){
   /* 首页 */
   $('honorName').addEventListener('click', openProfile);
-document.querySelector('.blood-type').addEventListener('click', openProfile);
-  $('nextToggle').addEventListener('click', () => {
-    const body = $('nextBody');
-    const open = body.classList.toggle('open');
-    $('nextToggle').querySelector('span').innerText = open ? '▾' : '▶';
-  });
-  document.querySelectorAll('.func-card').forEach(card => {
+$('btChip').addEventListener('click', openProfile);
+  document.querySelectorAll('[data-open]').forEach(card => {
+    /* 弹窗标题统一取自入口卡片标题，改名只需改一处 */
+    const MODAL_OF = { records: 'recordModal', awards: 'awardModal' };
+    const mid = MODAL_OF[card.dataset.open];
+    const titleEl = card.querySelector('.title');
+    if(mid && titleEl){
+      const mt = document.querySelector('#' + mid + ' .modal-title');
+      if(mt) mt.innerText = titleEl.innerText.trim();
+    }
     card.addEventListener('click', () => {
       const target = card.dataset.open;
       if(target === 'records') openRecords();
       else if(target === 'awards'){ renderAwards(); openModal('awardModal'); }
-      else if(target === 'data') openData();
-      else openModal('helpModal');
+else if(target === 'data'){ openSettings(); showSettingsPage('data'); }
+      else if(target === 'settings') openSettings();
+      else if(target === 'help'){ openSettings(); showSettingsPage('help'); }
+      else { openSettings(); showSettingsPage('help'); }
     });
   });
 
@@ -2076,36 +2904,66 @@ const tabber = ev.target.closest('[data-tab]');
   $('tabList').addEventListener('click', () => switchTab('list'));
   $('tabStation').addEventListener('click', () => switchTab('station'));
   $('tabYear').addEventListener('click', () => switchTab('year'));
-  $('btnAddRec').addEventListener('click', () => openRecForm(null));
-  $('btnBatch').addEventListener('click', openBatch);
+$('btnAddRec').addEventListener('click', () => openRecForm(null));
+$('btnBatch').addEventListener('click', openBatch);
   $('filterKw').addEventListener('input', e => { UI.keyword = e.target.value.trim(); renderRecords(); });
+  $('btnFilterToggle').addEventListener('click', () => {
+    $('filterBar').classList.toggle('open');
+  });
+  $('filterChips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if(!chip) return;
+    const k = chip.dataset.chip;
+    if(k === 'all' || k === 'station') UI.station = '';
+    if(k === 'all' || k === 'year') UI.year = '';
+    if(k === 'all' || k === 'type') UI.type = '';
+    if(k === 'all' || k === 'kw') UI.keyword = '';
+    refreshFilters(); renderRecords();
+  });
+  $('stationList').addEventListener('click', e => {
+    const el = e.target.closest('[data-drill-station]');
+    if(el) drillTo('station', el.dataset.drillStation);
+  });
+  $('yearList').addEventListener('click', e => {
+    const el = e.target.closest('[data-drill-year]');
+    if(el) drillTo('year', el.dataset.drillYear);
+});
   $('filterStation').addEventListener('change', e => { UI.station = e.target.value; renderRecords(); });
   $('filterYear').addEventListener('change', e => { UI.year = e.target.value; renderRecords(); });
   $('filterType').addEventListener('change', e => { UI.type = e.target.value; renderRecords(); });
 /* 列表内操作（事件委托） */
   $('recordList').addEventListener('click', ev => {
-    const editBtn = ev.target.closest('[data-edit]');
-    if(editBtn){
-      const rec = state.records.find(r => r.id === editBtn.dataset.edit);
-      if(rec) openRecForm(rec);
-      return;
-    }
-    const delBtn = ev.target.closest('[data-del]');
-    if(delBtn) deleteRecord(delBtn.dataset.del);
+    const row = ev.target.closest('[data-rec]');
+    if(!row) return;
+    const rec = state.records.find(r => r.id === row.dataset.rec);
+    if(rec) openRecForm(rec);
   });
 
   /* 表单 */
+  $('recDateShow').addEventListener('click', () => {
+    const i = $('recDate');
+    if(i.showPicker){ try{ i.showPicker(); return; }catch(e){} }
+    i.focus(); i.click();
+  });
+  $('recDate').addEventListener('change', syncDateField);
+  syncDateField();
   ['recDate', 'recType', 'recVal', 'recStationNew'].forEach(id => {
     $(id).addEventListener('input', updateRecWarn);
-    $(id).addEventListener('change', updateRecWarn);
+$(id).addEventListener('change', updateRecWarn);
   });
   $('recStation').addEventListener('change', () => { syncStationRow(); updateRecWarn(); });
+$('recType').addEventListener('change', syncValLabel);
   $('btnSaveRec').addEventListener('click', saveRecord);
+  $('btnDelRec').addEventListener('click', () => {
+    const id = $('recDate').dataset.editId;
+    if(id) deleteRecord(id);
+  });
 
   /* 批量导入 */
   $('btnPreview').addEventListener('click', previewBatch);
   $('btnPickFile').addEventListener('click', () => $('batchFile').click());
   $('btnClearBatch').addEventListener('click', openBatch);
+  $('btnSample').addEventListener('click', fillSample);
   $('batchFile').addEventListener('change', ev => {
     const file = ev.target.files && ev.target.files[0];
 if(!file) return;
@@ -2117,49 +2975,57 @@ if(!file) return;
   });
   $('batchDup').addEventListener('change', updateBatchBtn);
   $('btnConfirmBatch').addEventListener('click', confirmBatch);
-  $('batchList').addEventListener('click', ev => {
+$('batchList').addEventListener('click', ev => {
     const revert = ev.target.closest('[data-revert]');
-    if(revert) return revertBatchRow(Number(revert.dataset.revert));
+if(revert) return revertBatchRow(Number(revert.dataset.revert));
     const fix = ev.target.closest('[data-fix]');
     if(fix) fixBatchRow(Number(fix.dataset.fix));
   });
 
-  /* 荣誉登记 */
+  /* 荣誉与评奖 */
   $('btnRegNext').addEventListener('click', registerNext);
   $('pendingList').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-reg]');
     if(btn) registerBatch(Number(btn.dataset.reg));
   });
   $('awardList').addEventListener('click', ev => {
-    const st = ev.target.closest('[data-station]');
-if(st) return changeAwardStation(st.dataset.station);
-    const del = ev.target.closest('[data-award-del]');
-    if(del) deleteAward(del.dataset.awardDel);
+    const row = ev.target.closest('[data-award]');
+    if(row) openAwardEdit(row.dataset.award);
   });
+  $('btnSaveAward').addEventListener('click', saveAwardEdit);
+  $('btnDelAward').addEventListener('click', delAwardFromEdit);
+  $('btnCancelAward').addEventListener('click', backToAwards);
+  $('btnAwardBack').addEventListener('click', backToAwards);
   $('allToggle').addEventListener('click', toggleAllBatches);
 
-  /* 数据与备份 */
+  /* 备份与恢复 */
   $('btnExportJson').addEventListener('click', exportJson);
-  $('btnExportCsv').addEventListener('click', exportCsv);
-  $('btnPickArchive').addEventListener('click', () => $('archiveFile').click());
+$('btnExportCsv').addEventListener('click', exportCsv);
+  /* 覆盖 / 合并各自直接唤起文件选择，选完就按这个方式导，不再先选模式再点一次 */
+  $('importEntry').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-mode]');
+    if(!btn) return;
+    const input = $('archiveFile');
+    input.dataset.mode = btn.dataset.mode;
+    input.click();
+  });
   $('archiveFile').addEventListener('change', ev => {
-    const file = ev.target.files && ev.target.files[0];
+const input = ev.target;
+    const file = input.files && input.files[0];
     if(!file) return;
+    const mode = input.dataset.mode || 'replace';
     const reader = new FileReader();
-    reader.onload = () => { $('importText').value = String(reader.result || ''); importArchiveText($('importText').value); };
+    reader.onload = () => importArchiveText(String(reader.result || ''), mode);
     reader.onerror = () => showToast('文件读取失败', 'error');
     reader.readAsText(file, 'utf-8');
-    ev.target.value = '';
+    input.value = '';
   });
-  $('btnImport').addEventListener('click', () => importArchiveText($('importText').value));
-  $('btnClearImport').addEventListener('click', () => { $('importText').value = ''; });
   $('btnClearAll').addEventListener('click', clearAll);
-
   /* 对话框 / 撤销 */
   $('dialogOk').addEventListener('click', () => finishDialog(true));
   $('dialogCancel').addEventListener('click', () => finishDialog(false));
   $('undoBtn').addEventListener('click', () => {
-    const fn = undoFn;
+const fn = undoFn;
     hideUndo();
     if(fn) fn();
   });
@@ -2173,12 +3039,53 @@ if(st) return changeAwardStation(st.dataset.station);
   });
 }
 
+/* 弹窗内容能不能滚，决定底边要不要淡出 */
+function initScrollFades(){
+  document.querySelectorAll('.m-body').forEach(box => {
+    const upd = () => {
+      const more = box.scrollHeight - box.clientHeight - box.scrollTop > 4;
+      box.classList.toggle('cut', more);
+    };
+    box.addEventListener('scroll', upd, { passive: true });
+    new MutationObserver(upd).observe(box, { childList: true, subtree: true });
+    if(window.ResizeObserver) new ResizeObserver(upd).observe(box);
+    upd();
+  });
+}
+
 function boot(){
   state = loadArchive();
   syncLifetime(false);
   bind();
+  initScrollFades();
   refreshFilters();
   renderHome();
+  let resizeTimer = 0;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fitHomeNumbers, 160);
+  });
+  /* 深浅：默认跟系统，按钮点一下就在两者之间定住 */
+  applyDark();
+  $('themeSeg').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-theme]');
+    if(!btn) return;
+    const v = btn.dataset.theme;
+    try{
+      if(v === 'auto') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, v);
+    }catch(e){}
+    applyDark();
+    syncThemeSeg();
+  });
+  if(window.matchMedia){
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onScheme = () => applyDark();
+    if(mq.addEventListener) mq.addEventListener('change', onScheme);
+    else if(mq.addListener) mq.addListener(onScheme);
+  }
+  /* 图标都是纯装饰，读屏软件跳过；按钮本身已有文字或无文字时已有 aria-label */
+  document.querySelectorAll('svg').forEach(sv => sv.setAttribute('aria-hidden', 'true'));
   if(!storageOK){
     setTimeout(() => showToast('当前环境不支持本地存储，数据仅本次有效', 'warn'), 500);
   }
